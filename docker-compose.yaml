@@ -1,0 +1,19 @@
+services:
+  jupyterhub:
+    user: root
+    environment:
+      GRANT_SUDO: "yes"
+    build: .
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /srv/jupyterhub/data:/srv/jupyterhub/data
+      - ./jupyterhub_config.py:/srv/jupyterhub/jupyterhub_config.py
+    ports:
+      - "8000:8000"
+    networks:
+      - jupyter-network
+volumes:
+  jupyterhub_data:
+networks:
+  jupyter-network:
+    name: jupyter-network

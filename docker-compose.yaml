@@ -1,17 +1,30 @@
 services:
   jupyterhub:
+    container_name: jupyterhub-as
     user: root
     environment:
       GRANT_SUDO: "yes"
-    build: .
+    build:
+      context: ./jupyterhub-custom
+      dockerfile: Dockerfile
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /srv/jupyterhub/data:/srv/jupyterhub/data
-      - ./jupyterhub_config.py:/srv/jupyterhub/jupyterhub_config.py
+      - ./jupyterhub-custom/jupyterhub_config.py:/srv/jupyterhub/jupyterhub_config.py
     ports:
       - "8000:8000"
     networks:
       - jupyter-network
+
+  jupyterlab:
+    container_name: jupyterlab-as
+    build:
+      context: ./jupyterlab-custom
+      dockerfile: Dockerfile
+    image: jupyterlab-custom-image
+    volumes:
+      - ./jupyterlab-custom/jupyter_lab_config.py:/etc/jupyter/jupyter_lab_config.py
+
 volumes:
   jupyterhub_data:
 networks:

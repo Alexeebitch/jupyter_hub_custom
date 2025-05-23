@@ -4,6 +4,6 @@ RUN pip install --no-cache poetry
 
 COPY pyproject.toml poetry.lock poetry.toml /
 
-RUN poetry install
+COPY GazpromLogo.png /etc/jupyterhub/GazpromLogo.png
 
-#COPY jupyterhub_config.py /srv/jupyterhub/jupyterhub_config.py
+RUN poetry install

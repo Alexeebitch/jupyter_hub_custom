@@ -25,8 +25,36 @@ services:
     volumes:
       - ./jupyterlab-custom/jupyter_lab_config.py:/etc/jupyter/jupyter_lab_config.py
 
+  minio:
+    image: minio/minio
+    container_name: minio
+    ports:
+      - "9000:9000"  # API порт
+      - "9001:9001"  # Консоль управления
+    volumes:
+      - minio_data:/data
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    command: server /data --console-address ":9001"
+    restart: unless-stopped
+  
+  mlflow:
+    container_name: mlflow
+    build:
+      context: ./mlflow
+      dockerfile: Dockerfile
+    environment:
+      - MLFLOW_S3_ENDPOINT_URL=http://minio:9000
+      - AWS_ACCESS_KEY_ID=minioadmin
+      - AWS_SECRET_ACCESS_KEY=minioadmin
+    ports:
+      - "5000:5000"
+
+
 volumes:
   jupyterhub_data:
+  minio_data:
 networks:
   jupyter-network:
     name: jupyter-network

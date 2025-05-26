@@ -1,76 +1,45 @@
-# Базовый образ (можно выбрать другой, например, jupyter/scipy-notebook)
-#FROM jupyter/base-notebook:latest
+FROM jupyter/base-notebook:x86_64-ubuntu-22.04
 
-#COPY jupyter_lab_config.py /etc/jupyter/jupyter_lab_config.py
-
-#RUN pip install --upgrade pip
-
-#RUN pip install --upgrade \
-    #jupyterlab notebook jupyterthemes
-
-#RUN pip install --no-cache-dir \
-    #numpy pandas matplotlib
-
-#RUN pip install --no-cache-dir \
-#    jupyterlab-drawio jupyterlab_execute_time jupyterlab-spreadsheet-editor jlab-enhanced-cell-toolbar jupyterlab-play-cell-button
-
-#RUN jupyter labextension install @jupyter-widgets/jupyterlab-manager
-
-#RUN jupyter lab build
-
-#ENV JUPYTER_ENABLE_LAB=yes
-FROM jupyter/base-notebook:latest
-
-RUN pip install --upgrade \
-    jupyterlab==4.1.6 \
-    jupyterlab-code-formatter \
-    jupyterlab-execute-time \
-    jupyter-resource-usage \
-    jupyterlab-materialdarker \
-    python-lsp-server[all] \
-    ipympl \
-    plotly \
-    matplotlib \
-    seaborn \
-    sympy \
-    pandas \
-    jupyterlab-latex \
-    jupyterlab-lsp==5.1.0 \
-    jlab-enhanced-cell-toolbar \
-    codeium-jupyter
-    #jupyterlab_play_cell_button
-    #jupyterlab-cell-toolbar
-    #jupyterlab-drawio
-
-# Включаем расширения
-RUN jupyter labextension install \
-    @jupyter-widgets/jupyterlab-manager \
-    @jupyterlab/toc \
-    @ryantam626/jupyterlab_code_formatter \
-    @jupyterlab/server-proxy \
-    @jupyterlab/execute-time \
-    @jupyterlab/debugger \
-    @jupyterlab/git \
-    @jupyterlab/cell-toolbar-extension
-
-RUN jupyter labextension enable \
-    jupyterlab-cell-toolbar
-
-# Настройка темы и интерфейса
-COPY jupyter_lab_config.py /etc/jupyter/
-
-# Фикс прав
 USER root
-RUN chown -R jovyan:users /home/jovyan
+# Устанавливаем системные зависимости
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    curl \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
 USER jovyan
 
-RUN jupyter lab build
+# Обновление версии pip
+RUN pip install --upgrade pip
 
-# Дополнительные пакеты
-#RUN conda install -y -c conda-forge \
-#    matplotlib \
-#    seaborn \
-#    plotly \
-#    sympy \
-#    latexmk 
-    #jupyterlab-lsp
+# Установка расширений и зависимостей
+RUN pip install --no-cache-dir \
+# Установка русского языкового пакета
+jupyterlab-language-pack-ru-RU \
+# Установка пакета для просмотра переменных
+lckr_jupyterlab_variableinspector \
+#  Установка formmatter + библиотеки для форматирования
+black \
+isort \
+jupyterlab-code-formatter \
+# Установка расширения для времени выполнения
+jupyterlab-execute-time \
+# Установка расширения git
+jupyterlab-git \
+# Латех
+jupyterlab-latex \
+#Установка тем
+catppuccin-jupyterlab jupyterthemes \
+# Расширение для просмотра Excel/CSV
+jupyterlab-spreadsheet \
+# Расширение для работы с S3
+jupyterlab-s3-browser
+
+# Копирование файла конфигурации
+COPY jupyter_lab_config.py /etc/jupyter/
+
+# Копирование файла настроек по умолчанию
+COPY overrides.json /opt/conda/share/jupyter/lab/settings/overrides.json
+
+#RUN jupyter lab build

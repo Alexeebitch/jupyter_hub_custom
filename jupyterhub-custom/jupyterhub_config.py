@@ -7,6 +7,7 @@ c.JupyterHub.log_level = 'DEBUG'
 c.JupyterHub.hub_ip = '0.0.0.0'
 c.JupyterHub.spawner = DockerSpawner
 
+
 c.DockerSpawner.network_name = 'jupyter-network'
 c.DockerSpawner.remove = True
 c.DockerSpawner.volumes = {"jupyterhub-user-{username}": "/home/jovyan/work"}

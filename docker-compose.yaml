@@ -38,6 +38,8 @@ services:
       MINIO_ROOT_PASSWORD: minioadmin
     command: server /data --console-address ":9001"
     restart: unless-stopped
+    networks:
+      - jupyter-network
   
   mlflow:
     container_name: mlflow
@@ -45,11 +47,13 @@ services:
       context: ./mlflow
       dockerfile: Dockerfile
     environment:
-      - MLFLOW_S3_ENDPOINT_URL=http://minio:9000
+      - MLFLOW_S3_ENDPOINT_URL=http://minio:9000/
       - AWS_ACCESS_KEY_ID=minioadmin
       - AWS_SECRET_ACCESS_KEY=minioadmin
     ports:
       - "5000:5000"
+    networks:
+      - jupyter-network
 
 
 volumes:

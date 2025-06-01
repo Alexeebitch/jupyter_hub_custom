@@ -34,7 +34,10 @@ catppuccin-jupyterlab jupyterthemes \
 # Расширение для просмотра Excel/CSV
 jupyterlab-spreadsheet \
 # Расширение для работы с S3
-jupyterlab-s3-browser
+#jupyterlab-s3-browser \
+#jupydrive-s3 \
+# Расширерие для более удобного отображения папок
+jupyterlab-unfold
 
 # Копирование файла конфигурации
 COPY jupyter_lab_config.py /etc/jupyter/

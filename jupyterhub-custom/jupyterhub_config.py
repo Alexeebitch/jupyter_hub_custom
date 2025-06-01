@@ -10,7 +10,13 @@ c.JupyterHub.spawner = DockerSpawner
 
 c.DockerSpawner.network_name = 'jupyter-network'
 c.DockerSpawner.remove = True
-c.DockerSpawner.volumes = {"jupyterhub-user-{username}": "/home/jovyan/work"}
+c.DockerSpawner.volumes = {
+    "jupyterhub-user-{username}": "/home/jovyan/work",
+    "/shared": {
+        "bind": "/home/jovyan/work/shared",
+        "mode": "rw"  # чтение и запись
+        }
+    }
 c.Spawner.notebook_dir = "/home/jovyan/work"
 c.DockerSpawner.image = "jupyterlab-custom-image"
 

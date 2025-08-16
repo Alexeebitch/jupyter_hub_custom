@@ -1,64 +1,31 @@
 services:
-  jupyterhub:
-    container_name: jupyterhub-as
-    user: root
-    environment:
-      GRANT_SUDO: "yes"
-    build:
-      context: ./jupyterhub-custom
-      dockerfile: Dockerfile
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - /srv/jupyterhub/data:/srv/jupyterhub/data
-      - ./jupyterhub-custom/jupyterhub_config.py:/srv/jupyterhub/jupyterhub_config.py
-    ports:
-      - "8000:8000"
-    networks:
-      - jupyter-network
-
-  jupyterlab:
-    container_name: jupyterlab-as
-    build:
-      context: ./jupyterlab-custom
-      dockerfile: Dockerfile
-    image: jupyterlab-custom-image
-    volumes:
-      - ./jupyterlab-custom/jupyter_lab_config.py:/etc/jupyter/jupyter_lab_config.py
-
-  minio:
-    image: minio/minio
-    container_name: minio
-    ports:
-      - "9000:9000"  # API порт
-      - "9001:9001"  # Консоль управления
-    volumes:
-      - minio_data:/data
-    environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
-    command: server /data --console-address ":9001"
-    restart: unless-stopped
-    networks:
-      - jupyter-network
   
-  mlflow:
-    container_name: mlflow
-    build:
-      context: ./mlflow
-      dockerfile: Dockerfile
+  #Образ JupyterHub
+  jupyterhub:
+    container_name: jupyterhub-as # Задаем имя контейнера
+    user: root # Устанавливаем пользователя root так как сказано в доке
     environment:
-      - MLFLOW_S3_ENDPOINT_URL=http://minio:9000/
-      - AWS_ACCESS_KEY_ID=minioadmin
-      - AWS_SECRET_ACCESS_KEY=minioadmin
+      GRANT_SUDO: "yes" # TODO Разобраться нужно ли это?
+    build: 
+      context: ./jupyterhub-custom # Указываем папку с докер-файлом
+      dockerfile: Dockerfile # Название докер-файла, лишено смысла, но если оно другое, можно указать через директорию - context и имя докерфайла - dockerfile
+    image: jupyterhub-custom-image # Задаем имя образа
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock # Что то там для докера РОЗОБРАТЬСЯ!
+      - /srv/jupyterhub/data:/srv/jupyterhub/data # Что то там для данных jupyterhub РАЗОБРАТЬСЯ
+      - ./jupyterhub-custom/jupyterhub_config.py:/srv/jupyterhub/jupyterhub_config.py # Монтируем кастомную конфигурацию jupyterhub
     ports:
-      - "5000:5000"
+      - "8000:8000" # Прокидываем порт
     networks:
-      - jupyter-network
+      - jupyter-network # Указываем имя сети docker, что бы hub общался с jupyterlab
 
-
-volumes:
-  jupyterhub_data:
-  minio_data:
+  #Образ JupyterLab для каждого пользователя
+  jupyterlab:
+    build: ./jupyterlab-custom # откуда будет собираться образ, если имя Dockerfile - Dockerfile, дополнительно ничего указывать не нужно  
+    image: jupyterlab-custom-image # Задаем имя образа
+    volumes:
+      - ./jupyterlab-custom/jupyter_lab_config.py:/etc/jupyter/jupyter_lab_config.py # Монтируем кастомную конфигурацию jupyterlab
+  
 networks:
   jupyter-network:
     name: jupyter-network

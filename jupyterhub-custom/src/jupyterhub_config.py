@@ -1,3 +1,4 @@
+import os
 from nativeauthenticator import NativeAuthenticator
 from dockerspawner import DockerSpawner
 
@@ -9,18 +10,14 @@ c.NativeAuthenticator.open_signup = True
 c.Authenticator.allow_all = True
 
 # Настрройки spawner
+network_name = os.environ.get('DOCKER_NETWORK_NAME', 'jupyter-network')
+c.DockerSpawner.network_name = network_name
 c.Spawner.notebook_dir = "/home/jovyan"
 c.Spawner.start_timeout = 120 
 c.JupyterHub.spawner_class = DockerSpawner
 c.JupyterHub.spawner = DockerSpawner
-c.DockerSpawner.network_name = 'jupyter-network'
 c.DockerSpawner.remove = True
 c.DockerSpawner.image = "jupyterlab-custom-image"
-c.DockerSpawner.volumes = {
-    '/mnt/shared': {
-        'bind': '/home/jovyan/shared', 'mode': 'rw'
-        }
-}
 
 # Дебаг
 c.JupyterHub.log_level = 'DEBUG'

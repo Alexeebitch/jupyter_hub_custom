@@ -10,15 +10,6 @@ RUN apt-get update && \
 
 USER jovyan
 
-# Создаём общую директорию
-RUN mkdir -p /home/jovyan/shared
-
-# Изменяем владельца директории
-RUN chown -R 1000:100 /home/jovyan/shared
-
-# Устанавливаем права доступа
-RUN chmod -R 777 /home/jovyan/shared
-
 # Обновление версии pip
 RUN pip install --upgrade pip
 
@@ -53,5 +44,3 @@ COPY jupyter_lab_config.py /etc/jupyter/
 
 # Копирование файла настроек по умолчанию
 COPY overrides.json /opt/conda/share/jupyter/lab/settings/overrides.json
-
-#RUN jupyter lab build

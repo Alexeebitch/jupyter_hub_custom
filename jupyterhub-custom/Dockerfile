@@ -1,21 +1,22 @@
-# Указываем базовый образ
 FROM jupyterhub/jupyterhub:5
 
-# Создаем общую папку - НЕ РАБОТАЕТ
-RUN mkdir -m 777 RUN /mnt/shared
+# Создаем общую папку с корректными правами НЕ РАБОТАЕТ
+RUN mkdir -p /mnt/shared && chmod 777 /mnt/shared
 
-# Устанавливаем poetry
-RUN pip install --no-cache poetry
+# Устанавливаем poetry (фиксированная версия для стабильности)
+RUN pip install --no-cache "poetry==2.1.1"
 
-# Монтируем залоченные зависимости через poetry
-COPY pyproject.toml poetry.lock poetry.toml /
+# Копируем только файлы зависимостей
+COPY pyproject.toml poetry.lock ./
 
-# Копируем картинку
-COPY avsv.svg /etc/jupyterhub/avsv.svg
+# Устанавливаем зависимости без виртуального окружения (оптимизация для контейнера)
+RUN poetry config virtualenvs.create false \
+    && poetry install --no-interaction --no-ansi --no-root
 
-# Копируем сертификат и ключ SSL
+# Копируем остальные файлы (разделено для кэширования слоев)
+COPY ./data/avsv.svg /etc/jupyterhub/avsv.svg
 COPY secrets/ /etc/jupyterhub/secrets/
-#COPY secrets/ssl.crt /etc/jupyterhub/secrets/ssl.key
+COPY ./src/jupyterhub_config.py /srv/jupyterhub/jupyterhub_config.py
 
-# Устанавливаем зависимости через poetry
-RUN poetry install 
+# Очистка кэша для уменьшения размера образа
+RUN rm -rf /root/.cache/pip

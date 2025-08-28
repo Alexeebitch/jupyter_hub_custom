@@ -37,7 +37,9 @@ jupyterlab-spreadsheet \
 #jupyterlab-s3-browser \
 #jupydrive-s3 \
 # Расширерие для более удобного отображения папок
-jupyterlab-unfold
+jupyterlab-unfold \
+# Расширение для колаборации
+jupyter-collaboration
 
 # Копирование файла конфигурации
 COPY jupyter_lab_config.py /etc/jupyter/

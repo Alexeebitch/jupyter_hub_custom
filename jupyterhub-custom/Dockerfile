@@ -1,8 +1,5 @@
 FROM jupyterhub/jupyterhub:5
 
-# Создаем общую папку с корректными правами НЕ РАБОТАЕТ
-RUN mkdir -p /mnt/shared && chmod 777 /mnt/shared
-
 # Устанавливаем poetry (фиксированная версия для стабильности)
 RUN pip install --no-cache "poetry==2.1.1"
 

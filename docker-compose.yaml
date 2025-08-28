@@ -23,8 +23,8 @@ services:
   jupyterlab:
     build: ./jupyterlab-custom # откуда будет собираться образ, если имя Dockerfile - Dockerfile, дополнительно ничего указывать не нужно  
     image: jupyterlab-custom-image # Задаем имя образа
-    volumes:
-      - ./jupyterlab-custom/jupyter_lab_config.py:/etc/jupyter/jupyter_lab_config.py # Монтируем кастомную конфигурацию jupyterlab
+    #volumes:
+    #  - ./jupyterlab-custom/jupyter_lab_config.py:/etc/jupyter/jupyter_lab_config.py # Монтируем кастомную конфигурацию jupyterlab
   
 networks:
   jupyter-network:

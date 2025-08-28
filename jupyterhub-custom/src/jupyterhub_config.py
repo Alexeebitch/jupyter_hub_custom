@@ -16,7 +16,7 @@ c.Spawner.notebook_dir = "/home/jovyan"
 c.Spawner.start_timeout = 120 
 c.JupyterHub.spawner_class = DockerSpawner
 c.JupyterHub.spawner = DockerSpawner
-c.DockerSpawner.remove = True
+c.DockerSpawner.remove = False
 c.DockerSpawner.image = "jupyterlab-custom-image"
 
 # Дебаг

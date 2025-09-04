@@ -6,7 +6,7 @@ from dockerspawner import DockerSpawner
 c.JupyterHub.authenticator_class = NativeAuthenticator
 c.GenericOAuthenticator.enable_auth_state = True
 c.Authenticator.admin_users = {'root'}
-c.NativeAuthenticator.open_signup = True
+c.NativeAuthenticator.open_signup = False
 c.Authenticator.allow_all = True
 
 # Настрройки spawner

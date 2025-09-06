@@ -4,7 +4,6 @@ from dockerspawner import DockerSpawner
 
 # Настройки аутентификатора
 c.JupyterHub.authenticator_class = NativeAuthenticator
-c.GenericOAuthenticator.enable_auth_state = True
 c.Authenticator.admin_users = {'root'}
 c.NativeAuthenticator.open_signup = False
 c.Authenticator.allow_all = True
@@ -31,3 +30,11 @@ c.JupyterHub.ssl_cert = '/etc/jupyterhub/secrets/ssl.crt'
 
 # Файл для логотипа
 c.JupyterHub.logo_file = '/etc/jupyterhub/avsv.svg'
+
+# Разрешение пошарить ноутбуки другим пользователям
+c.JupyterHub.load_roles = [
+    {
+        'name': 'user',
+        'scopes': ['self', 'access:servers'],
+    }
+]

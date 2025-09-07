@@ -1,6 +1,7 @@
-FROM jupyter/base-notebook:x86_64-ubuntu-22.04
+FROM quay.io/jupyter/minimal-notebook:latest
 
 USER root
+
 # Устанавливаем системные зависимости
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
@@ -10,36 +11,18 @@ RUN apt-get update && \
 
 USER jovyan
 
-# Обновление версии pip
-RUN pip install --upgrade pip
+# Копируем файл с зависимостями
+COPY ./src/requirements.txt* ./
 
 # Установка расширений и зависимостей
-RUN pip install --no-cache-dir \
-# Установка русского языкового пакета
-jupyterlab-language-pack-ru-RU \
-# Установка пакета для просмотра переменных
-lckr_jupyterlab_variableinspector \
-#  Установка formmatter + библиотеки для форматирования
-black \
-isort \
-jupyterlab-code-formatter \
-# Установка расширения для времени выполнения
-jupyterlab-execute-time \
-# Установка расширения git
-jupyterlab-git \
-# Латех
-jupyterlab-latex \
-#Установка тем
-catppuccin-jupyterlab jupyterthemes \
-# Расширение для просмотра Excel/CSV
-jupyterlab-spreadsheet \
-# Расширерие для более удобного отображения папок
-jupyterlab-unfold \
-# Расширение для колаборации
-jupyter-collaboration
+RUN pip install --no-cache-dir --upgrade pip && \
+if [ -f requirements.txt ]; then pip install --no-cache-dir -r requirements.txt; fi
 
 # Копирование файла конфигурации
-COPY jupyter_lab_config.py /etc/jupyter/
+COPY ./src/jupyter_lab_config.py /etc/jupyter/
 
 # Копирование файла настроек по умолчанию
-COPY overrides.json /opt/conda/share/jupyter/lab/settings/overrides.json
+COPY ./src/overrides.json /opt/conda/share/jupyter/lab/settings/overrides.json
+
+# удаляем файл с зависимостями
+RUN rm -f requirements.txt

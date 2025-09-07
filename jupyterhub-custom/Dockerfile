@@ -1,4 +1,4 @@
-FROM jupyterhub/jupyterhub:5
+FROM jupyterhub/jupyterhub:latest
 
 # Устанавливаем poetry (фиксированная версия для стабильности)
 RUN pip install --no-cache "poetry==2.1.1"

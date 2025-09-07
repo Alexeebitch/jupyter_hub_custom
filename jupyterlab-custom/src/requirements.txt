@@ -1,0 +1,35 @@
+# Установка русского языкового пакета
+jupyterlab-language-pack-ru-RU
+# Установка пакета для просмотра переменных
+lckr_jupyterlab_variableinspector
+#  Установка formmatter + библиотеки для форматирования
+black
+isort
+jupyterlab-code-formatter
+# Установка расширения для времени выполнения
+jupyterlab-execute-time
+# Установка расширения git
+jupyterlab-git
+# Латех
+jupyterlab-latex
+#Установка тем
+catppuccin-jupyterlab
+jupyterthemes
+# Расширение для просмотра Excel/CSV
+jupyterlab-spreadsheet
+# Расширерие для более удобного отображения папок
+jupyterlab-unfold
+# Расширение для колаборации
+jupyter-collaboration
+# Расширение для работы с .py файлами
+jupytext
+
+# База
+numpy
+pandas
+openpyxl
+scipy
+requests
+loguru
+pydantic
+plotly

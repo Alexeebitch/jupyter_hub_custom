@@ -41,15 +41,9 @@ c.JupyterHub.logo_file = '/etc/jupyterhub/avsv.svg'
 c.JupyterHub.default_url = '/hub/home'
 c.JupyterHub.redirect_to_server = False
 
-
-# Сервис для создания общих серверов (доступен только админам)
-#c.JupyterHub.services = [
-#    {
-#        "name": "collab-admin-service",
-#        "url": "http://collab-admin-service:9000",
-#        "oauth_no_confirm": True,
-#    }
-#]
+# Что бы не тереть базу данных при рестарте
+c.JupyterHub.db_url = "sqlite:////srv/jupyterhub/data/jupyterhub.sqlite"
+c.JupyterHub.cookie_secret_file = "/srv/jupyterhub/data/jupyterhub_cookie_secret"
 
 c.JupyterHub.services = [
     {

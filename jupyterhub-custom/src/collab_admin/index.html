@@ -125,6 +125,7 @@ a,button,[role="button"],input,select{transition:color var(--tr),background var(
   </div>
 </aside>
 
+
 <div class="mw">
   <header class="tb">
     <span class="pt" id="ptt">Серверы</span>
@@ -135,6 +136,7 @@ a,button,[role="button"],input,select{transition:color var(--tr),background var(
       </button>
     </div>
   </header>
+
 
   <div class="ca">
     <div class="page active" id="ps">
@@ -149,6 +151,7 @@ a,button,[role="button"],input,select{transition:color var(--tr),background var(
       </div>
     </div>
 
+
     <div class="page" id="pu">
       <div class="sh"><div><div class="st">Пользователи</div><div class="ss">Пользователи и их текущие доступы</div></div></div>
       <div class="tw">
@@ -161,7 +164,9 @@ a,button,[role="button"],input,select{transition:color var(--tr),background var(
   </div>
 </div>
 
+
 <div class="tc" id="tc"></div>
+
 
 <div class="mb" id="mbo">
   <div class="modal">
@@ -171,11 +176,11 @@ a,button,[role="button"],input,select{transition:color var(--tr),background var(
   </div>
 </div>
 
+
 <script>
 const S={users:[],shares:{}};
 
-// Базовый URL сервиса (работает и локально, и под prefix)
-const BASE = window.location.pathname.replace(/\/+$/,'');
+const BASE = window.location.origin + window.location.pathname.replace(/\/+$/,'');
 
 // ── Theme ──
 (function(){
@@ -204,8 +209,23 @@ function toast(msg,type='info'){
 
 // ── Modal ──
 let _mr=null;
-function confirmModal(title,body){return new Promise(r=>{_mr=r;document.getElementById('mtt').textContent=title;document.getElementById('mbd').innerHTML=body;document.getElementById('mbc').onclick=()=>{cm();r(true);};document.getElementById('mbo').classList.add('open');});}
-function cm(){document.getElementById('mbo').classList.remove('open');if(_mr){_mr(false);_mr=null;}}
+function confirmModal(title,body){
+  return new Promise(r=>{
+    _mr=r;
+    document.getElementById('mtt').textContent=title;
+    document.getElementById('mbd').innerHTML=body;
+    document.getElementById('mbc').onclick=()=>{
+      const res=_mr;_mr=null;
+      document.getElementById('mbo').classList.remove('open');
+      if(res)res(true);
+    };
+    document.getElementById('mbo').classList.add('open');
+  });
+}
+function cm(){
+  document.getElementById('mbo').classList.remove('open');
+  if(_mr){_mr(false);_mr=null;}
+}
 document.getElementById('mbo').addEventListener('click',e=>{if(e.target===e.currentTarget)cm();});
 
 // ── Load ──
@@ -293,7 +313,7 @@ async function rev(owner,sn,who,isGrp){
   if(!ok)return;
   try{
     const body=isGrp?{group:who}:{user:who};
-    const r=await fetch(`${BASE}/api/shares/${owner}/${sn}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const r=await fetch(`${BASE}/api/shares/${owner}/${sn}`,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail||`HTTP ${r.status}`);}
     toast(`Доступ у ${who} отозван`,'info');await load();
   }catch(e){toast('Ошибка: '+e.message,'error');}
@@ -307,7 +327,9 @@ function grantModal(uname){
   document.getElementById('mbd').innerHTML=`<div class="fg"><label class="fl">Сервер</label><select class="fi" id="mss" style="cursor:pointer">${opts}</select></div>`;
   const cb=document.getElementById('mbc');cb.textContent='Выдать доступ';cb.className='btn bp';
   cb.onclick=async()=>{
-    const v=document.getElementById('mss').value;const[ow,sn]=v.split('|||');cm();
+    const v=document.getElementById('mss').value;const[ow,sn]=v.split('|||');
+    _mr=null;
+    document.getElementById('mbo').classList.remove('open');
     try{
       const r=await fetch(`${BASE}/api/shares/${ow}/${sn}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:uname})});
       if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail||`HTTP ${r.status}`);}
@@ -317,7 +339,6 @@ function grantModal(uname){
   document.getElementById('mbo').classList.add('open');
 }
 
-// Загружаем при старте автоматически
 load();
 </script>
 </body>

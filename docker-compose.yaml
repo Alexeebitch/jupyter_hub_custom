@@ -13,7 +13,7 @@ services:
     image: jupyterhub-custom-image # Задаем имя образа
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock # Что то там для докера РОЗОБРАТЬСЯ!
-      - /srv/jupyterhub/data:/srv/jupyterhub/data # Что то там для данных jupyterhub РАЗОБРАТЬСЯ
+      - jupyterhub-data:/srv/jupyterhub/data # Что то там для данных jupyterhub РАЗОБРАТЬСЯ
     ports:
       - "8000:8000" # Прокидываем порт
     networks:
@@ -28,4 +28,9 @@ services:
   
 networks:
   jupyter-network:
-    external: true
+    name: jupyter-network   # ← точное имя без префикса
+    driver: bridge
+
+volumes:
+  jupyterhub-data:
+    name: jupyterhub-data

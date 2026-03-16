@@ -97,10 +97,10 @@ async def grant_share(owner: str, server_name: str, request: Request, _=Depends(
     return r.json()
 
 
-@app.patch("/api/shares/{owner}/{server_name:path}")
+@app.delete("/api/shares/{owner}/{server_name:path}")
 async def revoke_share(owner: str, server_name: str, request: Request, _=Depends(require_admin)):
     body = await request.json()
-    r = await hub_client.patch(f"/shares/{owner}/{server_name}", json=body)
+    r = await hub_client.request("DELETE", f"/shares/{owner}/{server_name}", json=body)
     if not r.is_success:
         raise HTTPException(status_code=r.status_code, detail=r.text)
     return JSONResponse(status_code=200, content={"ok": True})

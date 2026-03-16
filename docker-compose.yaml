@@ -5,7 +5,7 @@ services:
     container_name: jupyterhub-as # Задаем имя контейнера
     user: root # Устанавливаем пользователя root так как сказано в доке
     environment:
-      GRANT_SUDO: "yes" # TODO Разобраться нужно ли это?
+      GRANT_SUDO: "yes"
       DOCKER_NETWORK_NAME: "jupyter-network"
     build: 
       context: ./jupyterhub-custom # Указываем папку с докер-файлом
@@ -18,7 +18,7 @@ services:
       - "8000:8000" # Прокидываем порт
     networks:
       - jupyter-network # Указываем имя сети docker, что бы hub общался с jupyterlab
-
+  
   #Образ JupyterLab для каждого пользователя
   jupyterlab:
     build: ./jupyterlab-custom # откуда будет собираться образ, если имя Dockerfile - Dockerfile, дополнительно ничего указывать не нужно  
@@ -28,4 +28,4 @@ services:
   
 networks:
   jupyter-network:
-    name: jupyter-network
+    external: true

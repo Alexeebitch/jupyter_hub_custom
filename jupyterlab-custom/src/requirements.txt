@@ -18,7 +18,7 @@ jupyterthemes
 # Расширение для просмотра Excel/CSV
 jupyterlab-spreadsheet
 # Расширерие для более удобного отображения папок
-jupyterlab-unfold
+#jupyterlab-unfold
 # Расширение для колаборации
 jupyter-collaboration
 # Расширение для работы с .py файлами

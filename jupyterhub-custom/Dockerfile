@@ -12,8 +12,8 @@ RUN poetry config virtualenvs.create false \
 
 # Копируем остальные файлы (разделено для кэширования слоев)
 COPY ./data/avsv.svg /etc/jupyterhub/avsv.svg
-COPY secrets/ /etc/jupyterhub/secrets/
-COPY ./src/jupyterhub_config.py /srv/jupyterhub/jupyterhub_config.py
+#COPY secrets/ /etc/jupyterhub/secrets/
+COPY ./src/ /srv/jupyterhub/
 
 # Очистка кэша для уменьшения размера образа
 RUN rm -rf /root/.cache/pip

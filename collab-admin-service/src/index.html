@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Share Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="light"]{--bg:#f7f6f2;--surface:#f9f8f5;--surface-2:#fbfbf9;--surface-off:#f0ede8;--surface-dyn:#e6e4df;--div:#dcd9d5;--brd:#d4d1ca;--tx:#28251d;--tx-m:#7a7974;--tx-f:#bab9b4;--pri:#01696f;--pri-h:#0c4e54;--pri-hi:#cedcd8;--ok:#437a22;--ok-hi:#d4dfcc;--err:#a12c7b;--err-h:#7d1e5e;--err-hi:#e0ced7;--shd-sm:0 1px 2px oklch(0.2 0.01 80/.06);--shd-md:0 4px 12px oklch(0.2 0.01 80/.08);--shd-lg:0 12px 32px oklch(0.2 0.01 80/.12);--r-sm:.375rem;--r-md:.5rem;--r-lg:.75rem;--r-xl:1rem;--r-full:9999px;--fb:'Inter',system-ui,sans-serif;--fm:'JetBrains Mono',monospace;--xs:clamp(.75rem,.7rem + .25vw,.875rem);--sm:clamp(.875rem,.8rem + .35vw,1rem);--base:clamp(1rem,.95rem + .25vw,1.125rem);--lg:clamp(1.125rem,1rem + .75vw,1.5rem);--xl:clamp(1.5rem,1.2rem + 1.25vw,2.25rem);--s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.25rem;--s6:1.5rem;--s8:2rem;--s10:2.5rem;--s12:3rem;--s16:4rem;--tr:180ms cubic-bezier(.16,1,.3,1);--sw:220px}
+[data-theme="dark"]{--bg:#131211;--surface:#1a1918;--surface-2:#201f1d;--surface-off:#232220;--surface-dyn:#2d2c2a;--div:#2a2927;--brd:#353432;--tx:#d4d2cf;--tx-m:#797876;--tx-f:#4f4e4c;--pri:#4f98a3;--pri-h:#227f8b;--pri-hi:#1e3235;--ok:#6daa45;--ok-hi:#1e2e17;--err:#d163a7;--err-h:#b9478f;--err-hi:#2a1822;--shd-sm:0 1px 3px oklch(0 0 0/.25);--shd-md:0 4px 16px oklch(0 0 0/.35);--shd-lg:0 12px 40px oklch(0 0 0/.45)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;font-family:var(--fb);font-size:var(--sm);color:var(--tx);background:var(--bg);display:flex;overflow:hidden}
+input,button,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:none}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px;border-radius:var(--r-sm)}
+::selection{background:oklch(from var(--pri) l c h/.2)}
+a,button,[role="button"],input,select{transition:color var(--tr),background var(--tr),border-color var(--tr),box-shadow var(--tr),opacity var(--tr)}
+.sidebar{width:var(--sw);min-height:100dvh;background:var(--surface);border-right:1px solid var(--brd);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100dvh;overflow-y:auto}
+.mw{flex:1;display:flex;flex-direction:column;min-width:0;height:100dvh;overflow:hidden}
+.tb{height:52px;display:flex;align-items:center;gap:var(--s4);padding:0 var(--s6);border-bottom:1px solid var(--brd);background:var(--surface);flex-shrink:0}
+.ca{flex:1;overflow-y:auto;padding:var(--s6)}
+.logo{display:flex;align-items:center;gap:var(--s3);padding:var(--s4);border-bottom:1px solid var(--brd)}
+.logo-ic{width:28px;height:28px;background:var(--pri);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-t{font-size:var(--sm);font-weight:600;line-height:1.2}.logo-s{font-size:var(--xs);color:var(--tx-m)}
+.ns{padding:var(--s3) var(--s2)}.nl{font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tx-f);padding:var(--s2);margin-bottom:var(--s1)}
+.ni{display:flex;align-items:center;gap:var(--s3);padding:var(--s2);border-radius:var(--r-md);color:var(--tx-m);font-size:var(--sm);cursor:pointer;user-select:none}
+.ni:hover{background:var(--surface-off);color:var(--tx)}.ni.active{background:var(--pri-hi);color:var(--pri);font-weight:500}
+.ni svg{flex-shrink:0;opacity:.7}.ni.active svg{opacity:1}
+.nb{margin-left:auto;background:var(--pri-hi);color:var(--pri);font-size:.6rem;font-weight:600;padding:1px 6px;border-radius:var(--r-full);min-width:18px;text-align:center}
+.sb{margin-top:auto;padding:var(--s3) var(--s2);border-top:1px solid var(--brd)}
+.pt{font-size:var(--base);font-weight:600;flex:1}.ta{display:flex;align-items:center;gap:var(--s2)}
+.btn{display:inline-flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s4);border-radius:var(--r-md);font-size:var(--sm);font-weight:500;white-space:nowrap;cursor:pointer;border:1px solid transparent}
+.bp{background:var(--pri);color:#fff;border-color:var(--pri)}.bp:hover{background:var(--pri-h);border-color:var(--pri-h)}
+.bg{background:transparent;color:var(--tx-m);border-color:var(--brd)}.bg:hover{background:var(--surface-off);color:var(--tx)}
+.bd{background:transparent;color:var(--err);border-color:var(--err)}.bd:hover{background:var(--err-hi)}
+.bs{padding:calc(var(--s1) + 2px) var(--s3);font-size:var(--xs)}
+.btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+.bi{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-md);color:var(--tx-m);border:1px solid transparent}
+.bi:hover{background:var(--surface-off);color:var(--tx);border-color:var(--brd)}
+.fg{display:flex;flex-direction:column;gap:var(--s2)}.fl{font-size:var(--xs);font-weight:500;color:var(--tx-m);text-transform:uppercase;letter-spacing:.05em}
+.fi{background:var(--bg);border:1px solid var(--brd);border-radius:var(--r-md);padding:var(--s2) var(--s3);font-size:var(--sm);font-family:var(--fm);width:100%}
+.fi:focus{border-color:var(--pri);outline:none;box-shadow:0 0 0 3px oklch(from var(--pri) l c h/.12)}
+.fi::placeholder{color:var(--tx-f);font-family:var(--fb)}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s4)}
+.st{font-size:var(--base);font-weight:600}.ss{font-size:var(--xs);color:var(--tx-m);margin-top:2px}
+.sr{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s4);margin-bottom:var(--s6)}
+.sc{background:var(--surface);border:1px solid var(--brd);border-radius:var(--r-lg);padding:var(--s4)}
+.sv{font-size:var(--xl);font-weight:700;font-variant-numeric:tabular-nums;line-height:1;margin-bottom:var(--s1)}
+.sl{font-size:var(--xs);color:var(--tx-m);text-transform:uppercase;letter-spacing:.05em}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:var(--s4)}
+.scard{background:var(--surface);border:1px solid var(--brd);border-radius:var(--r-lg);overflow:hidden}
+.sch{display:flex;align-items:center;gap:var(--s3);padding:var(--s4);border-bottom:1px solid var(--div)}
+.sav{width:36px;height:36px;border-radius:var(--r-md);background:var(--pri-hi);color:var(--pri);display:flex;align-items:center;justify-content:center;font-size:var(--xs);font-weight:700;font-family:var(--fm);flex-shrink:0}
+.si{flex:1;min-width:0}.sn{font-weight:600;font-size:var(--sm);font-family:var(--fm)}.su{font-size:var(--xs);color:var(--tx-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.ss2{display:inline-flex;align-items:center;gap:5px;font-size:var(--xs);font-weight:500;padding:3px var(--s2);border-radius:var(--r-full)}
+.sr2{background:var(--ok-hi);color:var(--ok)}.sst{background:var(--surface-off);color:var(--tx-m)}
+.sd{width:6px;height:6px;border-radius:50%;background:currentColor}
+.ul{padding:var(--s2) 0}
+.ur{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s4)}.ur:hover{background:var(--surface-off)}
+.ua{width:28px;height:28px;border-radius:var(--r-full);background:var(--surface-dyn);color:var(--tx-m);display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:600;flex-shrink:0;text-transform:uppercase}
+.un{font-size:var(--sm);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ub{font-size:var(--xs);padding:2px var(--s2);border-radius:var(--r-full);background:var(--pri-hi);color:var(--pri);font-weight:500;flex-shrink:0}
+.cf{padding:var(--s3) var(--s4);border-top:1px solid var(--div);display:flex;align-items:center;gap:var(--s2)}
+.af{display:flex;align-items:center;gap:var(--s2);flex:1}
+.ai{flex:1;background:var(--bg);border:1px solid var(--brd);border-radius:var(--r-md);padding:var(--s1) var(--s3);font-size:var(--xs);font-family:var(--fm)}
+.ai:focus{border-color:var(--pri);outline:none;box-shadow:0 0 0 2px oklch(from var(--pri) l c h/.12)}
+.ai::placeholder{font-family:var(--fb);color:var(--tx-f)}
+.tc{position:fixed;bottom:var(--s6);right:var(--s6);display:flex;flex-direction:column;gap:var(--s2);z-index:9999;pointer-events:none}
+.toast{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);background:var(--surface-2);border:1px solid var(--brd);border-radius:var(--r-lg);box-shadow:var(--shd-lg);font-size:var(--sm);pointer-events:all;animation:ti .25s cubic-bezier(.16,1,.3,1);max-width:360px}
+.toast.rm{animation:to .2s ease forwards}.ts{border-left:3px solid var(--ok)}.te{border-left:3px solid var(--err)}.ti2{border-left:3px solid var(--pri)}
+@keyframes ti{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes to{from{opacity:1;transform:none}to{opacity:0;transform:translateY(4px) scale(.96)}}
+.es{display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--s16) var(--s8);color:var(--tx-m)}
+.es svg{margin-bottom:var(--s4);opacity:.3}.es h3{color:var(--tx);margin-bottom:var(--s2);font-size:var(--base)}.es p{font-size:var(--sm);max-width:32ch}
+@keyframes sp{to{transform:rotate(360deg)}}
+.isp{display:inline-block;width:12px;height:12px;border:2px solid oklch(from currentColor l c h/.2);border-top-color:currentColor;border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle}
+.tw{background:var(--surface);border:1px solid var(--brd);border-radius:var(--r-lg);overflow:hidden}
+.utb{width:100%;border-collapse:collapse;font-size:var(--sm)}
+.utb th{text-align:left;padding:var(--s2) var(--s4);font-size:var(--xs);font-weight:600;color:var(--tx-m);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--div);background:var(--surface-off)}
+.utb td{padding:var(--s3) var(--s4);border-bottom:1px solid var(--div);vertical-align:middle}
+.utb tr:last-child td{border-bottom:none}.utb tr:hover td{background:oklch(from var(--pri) l c h/.03)}
+.acs{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.ac{display:inline-flex;align-items:center;gap:5px;background:var(--pri-hi);color:var(--pri);font-size:var(--xs);font-family:var(--fm);padding:2px var(--s2);border-radius:var(--r-full);font-weight:500}
+.ac button{width:14px;height:14px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:inherit;opacity:.6}
+.ac button:hover{opacity:1;background:oklch(from var(--pri) l c h/.2)}
+.tag{display:inline-flex;align-items:center;font-size:var(--xs);font-family:var(--fm);padding:2px var(--s2);border-radius:var(--r-sm);background:var(--surface-off);color:var(--tx-m);border:1px solid var(--brd)}
+.mb{display:none;position:fixed;inset:0;background:oklch(0 0 0/.5);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.mb.open{display:flex}
+.modal{background:var(--surface-2);border:1px solid var(--brd);border-radius:var(--r-xl);padding:var(--s6);width:min(480px,calc(100vw - var(--s8)));box-shadow:var(--shd-lg);animation:mi .2s cubic-bezier(.16,1,.3,1)}
+@keyframes mi{from{opacity:0;transform:scale(.95) translateY(8px)}to{opacity:1;transform:none}}
+.mt{font-size:var(--base);font-weight:600;margin-bottom:var(--s4);display:flex;align-items:center;gap:var(--s2)}
+.ma{display:flex;gap:var(--s2);justify-content:flex-end;margin-top:var(--s5)}
+.mbd{font-size:var(--sm);color:var(--tx-m);margin-bottom:var(--s4)}
+.mbd code{font-family:var(--fm);background:var(--surface-off);padding:1px 5px;border-radius:var(--r-sm);color:var(--tx);font-size:.85em}
+.dv{height:1px;background:var(--div);margin:var(--s2) 0}
+.page{display:none}.page.active{display:block}
+@media(max-width:900px){.sr{grid-template-columns:1fr 1fr}.sg{grid-template-columns:1fr}}
+@media(max-width:640px){.sidebar{display:none}.sr{grid-template-columns:1fr}.ca{padding:var(--s4)}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+    <div><div class="logo-t">JupyterHub</div><div class="logo-s">Share Manager</div></div>
+  </div>
+  <nav class="ns">
+    <div class="nl">Разделы</div>
+    <div class="ni active" onclick="showPage('ps',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      Серверы<span class="nb" id="bs">0</span>
+    </div>
+    <div class="ni" onclick="showPage('pu',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></svg>
+      Пользователи<span class="nb" id="bu">0</span>
+    </div>
+  </nav>
+  <div class="dv" style="margin:0 var(--s2)"></div>
+  <div class="sb">
+    <button class="bi" data-theme-toggle aria-label="Тема" style="width:100%;justify-content:center;border-radius:var(--r-md);height:36px;">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</aside>
+
+<div class="mw">
+  <header class="tb">
+    <span class="pt" id="ptt">Серверы</span>
+    <div class="ta">
+      <button class="btn bg bs" id="btnR" onclick="load()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        Обновить
+      </button>
+    </div>
+  </header>
+
+  <div class="ca">
+    <div class="page active" id="ps">
+      <div class="sr">
+        <div class="sc"><div class="sv" id="sSrv">—</div><div class="sl">Серверов</div></div>
+        <div class="sc"><div class="sv" id="sRun">—</div><div class="sl">Запущено</div></div>
+        <div class="sc"><div class="sv" id="sSh">—</div><div class="sl">Активных шар</div></div>
+      </div>
+      <div class="sh"><div><div class="st">Серверы и доступы</div><div class="ss">Кто и к каким серверам имеет доступ</div></div></div>
+      <div id="sc2">
+        <div class="es"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>Загрузка...</h3><p>Получаем данные от JupyterHub</p></div>
+      </div>
+    </div>
+
+    <div class="page" id="pu">
+      <div class="sh"><div><div class="st">Пользователи</div><div class="ss">Пользователи и их текущие доступы</div></div></div>
+      <div class="tw">
+        <table class="utb">
+          <thead><tr><th style="width:200px">Пользователь</th><th>Доступ к серверам</th><th style="width:140px;text-align:center">Действия</th></tr></thead>
+          <tbody id="utb"><tr><td colspan="3"><div class="es" style="padding:var(--s10)"><h3>Загрузка...</h3></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tc" id="tc"></div>
+
+<div class="mb" id="mbo">
+  <div class="modal">
+    <div class="mt" id="mtt">Подтверждение</div>
+    <div class="mbd" id="mbd"></div>
+    <div class="ma"><button class="btn bg" onclick="cm()">Отмена</button><button class="btn bd" id="mbc">Подтвердить</button></div>
+  </div>
+</div>
+
+<script>
+const S={users:[],shares:{}};
+const BASE=window.location.pathname.replace(/\/+$/,'');
+
+// ── Theme ──
+(function(){
+  const btn=document.querySelector('[data-theme-toggle]'),root=document.documentElement;
+  let dark=root.getAttribute('data-theme')==='dark';
+  function set(d){dark=d;root.setAttribute('data-theme',d?'dark':'light');btn.innerHTML=d?'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>':'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';}
+  btn.addEventListener('click',()=>set(!dark));set(dark);
+})();
+
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.getElementById('ptt').textContent={ps:'Серверы',pu:'Пользователи'}[id]||'';
+}
+
+// ── Toast ──
+function toast(msg,type='info'){
+  const e=document.createElement('div');e.className='toast t'+type[0];
+  const ic={s:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>',e:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--err)" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',i:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'};
+  e.innerHTML=(ic[type[0]]||ic.i)+'<span>'+msg+'</span>';
+  document.getElementById('tc').appendChild(e);
+  setTimeout(()=>{e.classList.add('rm');setTimeout(()=>e.remove(),220);},3500);
+}
+
+// ── Modal ──
+let _mr=null;
+function confirmModal(title,body){
+  return new Promise(r=>{
+    _mr=r;
+    document.getElementById('mtt').textContent=title;
+    document.getElementById('mbd').innerHTML=body;
+    const cb=document.getElementById('mbc');
+    cb.textContent='Подтвердить';cb.className='btn bd';
+    cb.onclick=()=>{cm();r(true);};
+    document.getElementById('mbo').classList.add('open');
+  });
+}
+function cm(){document.getElementById('mbo').classList.remove('open');if(_mr){_mr(false);_mr=null;}}
+document.getElementById('mbo').addEventListener('click',e=>{if(e.target===e.currentTarget)cm();});
+
+// ── Load ──
+async function load(){
+  const btn=document.getElementById('btnR');
+  btn.innerHTML='<span class="isp"></span> Загрузка...';btn.disabled=true;
+  try{
+    const r=await fetch(BASE+'/api/users');
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    S.users=await r.json();
+    const su=S.users.filter(u=>u.servers&&Object.keys(u.servers).length>0);
+    S.shares={};
+    await Promise.allSettled(su.flatMap(u=>Object.keys(u.servers).map(async sn=>{
+      const r2=await fetch(BASE+'/api/shares/'+u.name+'/'+sn);
+      if(r2.ok){const j=await r2.json();S.shares[u.name+'/'+sn]=j.items||[];}
+    })));
+    rSrv();rUsr();
+    document.getElementById('bs').textContent=su.length;
+    document.getElementById('bu').textContent=S.users.filter(u=>!u.admin).length;
+    toast('Данные загружены','success');
+  }catch(e){toast('Ошибка: '+e.message,'error');}
+  finally{
+    btn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg> Обновить';
+    btn.disabled=false;
+  }
+}
+
+function rSrv(){
+  const c=document.getElementById('sc2');
+  const su=S.users.filter(u=>u.servers&&Object.keys(u.servers).length>0);
+  let run=0,tsh=0;
+  su.forEach(u=>Object.values(u.servers||{}).forEach(s=>{if(s.ready)run++;}));
+  Object.values(S.shares).forEach(a=>tsh+=a.length);
+  document.getElementById('sSrv').textContent=su.length;
+  document.getElementById('sRun').textContent=run;
+  document.getElementById('sSh').textContent=tsh;
+  if(!su.length){
+    c.innerHTML='<div class="es"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>Нет серверов</h3><p>Ни у одного пользователя нет серверов</p></div>';
+    return;
+  }
+  c.innerHTML='<div class="sg" id="sg"></div>';
+  const g=document.getElementById('sg');
+  su.forEach(u=>{
+    Object.entries(u.servers||{}).forEach(([sn,srv])=>{
+      const key=u.name+'/'+sn;
+      const shares=S.shares[key]||[];
+      const isRun=srv.ready;
+      const ini=u.name.slice(0,2).toUpperCase();
+      // безопасные id для DOM
+      const sid='s_'+key.replace(/[^a-zA-Z0-9]/g,'_');
+      const iid='i_'+key.replace(/[^a-zA-Z0-9]/g,'_');
+      // экранируем для data-атрибутов
+      const ownerE=u.name.replace(/'/g,"\\'");
+      const snE=sn.replace(/'/g,"\\'");
+      const uh=shares.length===0
+        ?'<div style="padding:var(--s4);color:var(--tx-f);font-size:var(--xs)">Нет пользователей с доступом</div>'
+        :shares.map(sh=>{
+            const who=sh.user?sh.user.name:sh.group?sh.group.name:'?';
+            const isGrp=!!sh.group;
+            const whoE=who.replace(/'/g,"\\'");
+            return '<div class="ur"><div class="ua">'+who.slice(0,2).toUpperCase()+'</div><span class="un">'+(isGrp?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg> ':'')+who+'</span><span class="ub">доступ</span><button class="bi" style="width:24px;height:24px" title="Отозвать" onclick="rev(\''+ownerE+'\',\''+snE+'\',\''+whoE+'\','+isGrp+')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>';
+          }).join('');
+      const card=document.createElement('div');card.className='scard';
+      card.innerHTML='<div class="sch"><div class="sav">'+ini+'</div><div class="si"><div class="sn">'+u.name+(sn?'/'+sn:'')+'</div><div class="su">/user/'+u.name+(sn?'/'+sn:'')+'/'+'</div></div><span class="ss2 '+(isRun?'sr2':'sst')+'"><span class="sd"></span>'+(isRun?'Running':'Stopped')+'</span></div><div class="ul" id="'+sid+'">'+uh+'</div><div class="cf"><div class="af"><input class="ai" id="'+iid+'" type="text" placeholder="username" onkeydown="if(event.key===\'Enter\')grant(\''+ownerE+'\',\''+snE+'\',\''+iid+'\')"><button class="btn bp bs" onclick="grant(\''+ownerE+'\',\''+snE+'\',\''+iid+'\')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Дать доступ</button></div></div>';
+      g.appendChild(card);
+    });
+  });
+}
+
+function rUsr(){
+  const tb=document.getElementById('utb');
+  const reg=S.users.filter(u=>!u.admin);
+  // строим карту user -> [ключи серверов]
+  const um={};
+  Object.entries(S.shares).forEach(([k,items])=>{
+    items.forEach(sh=>{
+      if(sh.user){
+        if(!um[sh.user.name])um[sh.user.name]=[];
+        um[sh.user.name].push(k);
+      }
+    });
+  });
+  if(!reg.length){
+    tb.innerHTML='<tr><td colspan="3"><div class="es" style="padding:var(--s10)"><h3>Нет пользователей</h3></div></td></tr>';
+    return;
+  }
+  tb.innerHTML=reg.map(u=>{
+    const acc=um[u.name]||[];
+    const chips=acc.length===0
+      ?'<span style="color:var(--tx-f);font-size:var(--xs)">нет доступов</span>'
+      :acc.map(k=>{
+          // k = "owner/servername" или "owner/"
+          const slash=k.indexOf('/');
+          const ow=k.slice(0,slash);
+          const sn=k.slice(slash+1);
+          const lbl=sn?ow+'/'+sn:ow;
+          const owE=ow.replace(/'/g,"\\'");
+          const snE=sn.replace(/'/g,"\\'");
+          const uE=u.name.replace(/'/g,"\\'");
+          return '<span class="ac">'+lbl+'<button title="Отозвать" onclick="rev(\''+owE+'\',\''+snE+'\',\''+uE+'\',false)"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></span>';
+        }).join('');
+    const uE=u.name.replace(/'/g,"\\'");
+    return '<tr><td><div style="display:flex;align-items:center;gap:var(--s2)"><div class="ua" style="width:28px;height:28px">'+u.name.slice(0,2).toUpperCase()+'</div><span style="font-family:var(--fm);font-size:var(--sm)">'+u.name+'</span>'+(u.admin?'<span class="tag">admin</span>':'')+'</div></td><td><div class="acs">'+chips+'</div></td><td style="text-align:center"><button class="btn bg bs" onclick="grantModal(\''+uE+'\')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Дать доступ</button></td></tr>';
+  }).join('');
+}
+
+async function grant(owner,sn,iid){
+  const inp=document.getElementById(iid);
+  const who=inp.value.trim();
+  if(!who){toast('Введите имя пользователя','error');return;}
+  try{
+    const r=await fetch(BASE+'/api/shares/'+owner+'/'+sn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:who})});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail||'HTTP '+r.status);}
+    toast('Доступ выдан: '+who,'success');inp.value='';await load();
+  }catch(e){toast('Ошибка: '+e.message,'error');}
+}
+
+async function rev(owner,sn,who,isGrp){
+  const lbl=sn?owner+'/'+sn:owner;
+  const ok=await confirmModal('Отозвать доступ','Отозвать доступ <code>'+who+'</code> к серверу <code>'+lbl+'</code>?');
+  if(!ok)return;
+  try{
+    const body=isGrp?{group:who}:{user:who};
+    const r=await fetch(BASE+'/api/shares/'+owner+'/'+sn,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail||'HTTP '+r.status);}
+    toast('Доступ у '+who+' отозван','info');await load();
+  }catch(e){toast('Ошибка: '+e.message,'error');}
+}
+
+function grantModal(uname){
+  const su=S.users.filter(u=>u.servers&&Object.keys(u.servers).length>0);
+  if(!su.length){toast('Нет доступных серверов','error');return;}
+  const opts=su.flatMap(u=>Object.keys(u.servers).map(sn=>{
+    const lbl=sn?u.name+'/'+sn:u.name;
+    return '<option value="'+u.name+'|||'+sn+'">'+lbl+'</option>';
+  })).join('');
+  document.getElementById('mtt').textContent='Выдать доступ — '+uname;
+  document.getElementById('mbd').innerHTML='<div class="fg"><label class="fl">Сервер</label><select class="fi" id="mss" style="cursor:pointer">'+opts+'</select></div>';
+  const cb=document.getElementById('mbc');
+  cb.textContent='Выдать доступ';cb.className='btn bp';
+  cb.onclick=async()=>{
+    const v=document.getElementById('mss').value;
+    const sep=v.indexOf('|||');
+    const ow=v.slice(0,sep);
+    const sn=v.slice(sep+3);
+    cm();
+    try{
+      const r=await fetch(BASE+'/api/shares/'+ow+'/'+sn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:uname})});
+      if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail||'HTTP '+r.status);}
+      toast('Доступ выдан: '+uname,'success');await load();
+    }catch(e){toast('Ошибка: '+e.message,'error');}
+  };
+  document.getElementById('mbo').classList.add('open');
+}
+
+load();
+</script>
+</body>
+</html>

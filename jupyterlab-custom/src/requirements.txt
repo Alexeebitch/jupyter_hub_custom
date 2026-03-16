@@ -17,7 +17,7 @@ catppuccin-jupyterlab
 jupyterthemes
 # Расширение для просмотра Excel/CSV
 jupyterlab-spreadsheet
-# Расширерие для более удобного отображения папок
+# Расширерие для более удобного отображения папок (сильно лагает)
 #jupyterlab-unfold
 # Расширение для колаборации
 jupyter-collaboration

@@ -1,19 +1,14 @@
 FROM jupyterhub/jupyterhub:latest
 
-# Устанавливаем poetry (фиксированная версия для стабильности)
 RUN pip install --no-cache "poetry==2.1.1"
 
-# Копируем только файлы зависимостей
 COPY pyproject.toml poetry.lock ./
 
-# Устанавливаем зависимости без виртуального окружения (оптимизация для контейнера)
 RUN poetry config virtualenvs.create false \
     && poetry install --no-interaction --no-ansi --no-root
 
-# Копируем остальные файлы (разделено для кэширования слоев)
 COPY ./data/avsv.svg /etc/jupyterhub/avsv.svg
-#COPY secrets/ /etc/jupyterhub/secrets/
+#COPY secrets/ /etc/jupyterhub/secrets/ # секреты для HTTPS
 COPY ./src/ /srv/jupyterhub/
 
-# Очистка кэша для уменьшения размера образа
 RUN rm -rf /root/.cache/pip

@@ -1,36 +1,27 @@
 services:
-  
-  #Образ JupyterHub
+
   jupyterhub:
-    container_name: jupyterhub-as # Задаем имя контейнера
-    user: root # Устанавливаем пользователя root так как сказано в доке
+    container_name: jupyterhub-as
+    user: root
     environment:
       GRANT_SUDO: "yes"
       DOCKER_NETWORK_NAME: "jupyter-network"
     build: 
-      context: ./jupyterhub-custom # Указываем папку с докер-файлом
-      dockerfile: Dockerfile # Название докер-файла, лишено смысла, но если оно другое, можно указать через директорию - context и имя докерфайла - dockerfile
-    image: jupyterhub-custom-image # Задаем имя образа
+      context: ./jupyterhub-custom
+      dockerfile: Dockerfile
+    image: jupyterhub-custom-image
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock # Что то там для докера РОЗОБРАТЬСЯ!
-      - jupyterhub-data:/srv/jupyterhub/data # Что то там для данных jupyterhub РАЗОБРАТЬСЯ
+      - /var/run/docker.sock:/var/run/docker.sock
+      - jupyterhub-data:/srv/jupyterhub/data 
     ports:
-      - "8000:8000" # Прокидываем порт
+      - "8000:8000"
     networks:
-      - jupyter-network # Указываем имя сети docker, что бы hub общался с jupyterlab
-  
-  #Образ JupyterLab для каждого пользователя
-  jupyterlab:
-    build: ./jupyterlab-custom # откуда будет собираться образ, если имя Dockerfile - Dockerfile, дополнительно ничего указывать не нужно  
-    image: jupyterlab-custom-image # Задаем имя образа
-    #volumes:
-    #  - ./jupyterlab-custom/jupyter_lab_config.py:/etc/jupyter/jupyter_lab_config.py # Монтируем кастомную конфигурацию jupyterlab
+      - jupyter-network
   
 networks:
   jupyter-network:
-    name: jupyter-network   # ← точное имя без префикса
-    driver: bridge
-
+    name: jupyter-network
+    
 volumes:
   jupyterhub-data:
     name: jupyterhub-data

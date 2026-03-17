@@ -1,3 +1,4 @@
+name: jupyter_hub_custom
 services:
 
   jupyterhub:
@@ -6,6 +7,10 @@ services:
     environment:
       GRANT_SUDO: "yes"
       DOCKER_NETWORK_NAME: "jupyter-network"
+      COMPOSE_PROJECT_NAME: "jupyter_hub_custom"
+      DEFAULT_CPU_LIMIT: 2
+      DEFAULT_RAM_LIMIT: 4
+      ADMIN_USER_NAME: "dsutp"
     build: 
       context: ./jupyterhub-custom
       dockerfile: Dockerfile
@@ -20,7 +25,7 @@ services:
   
 networks:
   jupyter-network:
-    name: jupyter-network
+    external: true
     
 volumes:
   jupyterhub-data:

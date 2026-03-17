@@ -2,127 +2,6 @@ import os
 from nativeauthenticator import NativeAuthenticator
 from dockerspawner import DockerSpawner
 
-
-# ──────────────────────────────────────────────
-# Аутентификация
-# ──────────────────────────────────────────────
-
-c.JupyterHub.authenticator_class = NativeAuthenticator
-c.Authenticator.admin_users = {'root'}
-c.NativeAuthenticator.open_signup = False
-c.Authenticator.allow_all = True
-
-# ──────────────────────────────────────────────
-# Щифрование
-# ──────────────────────────────────────────────
-
-#c.JupyterHub.ssl_key = '/etc/jupyterhub/secrets/ssl.key'
-#c.JupyterHub.ssl_cert = '/etc/jupyterhub/secrets/ssl.crt'
-
-# ──────────────────────────────────────────────
-# Spawner
-# ──────────────────────────────────────────────
-
-c.JupyterHub.spawner_class = DockerSpawner
-c.DockerSpawner.image = "jupyterlab-custom-image"
-c.DockerSpawner.network_name = os.environ.get('DOCKER_NETWORK_NAME', 'jupyter-network')
-c.DockerSpawner.remove = False
-c.Spawner.notebook_dir = "/home/jovyan"
-c.Spawner.start_timeout = 120
-c.Spawner.http_timeout = 60
-
-
-# ──────────────────────────────────────────────
-# Сеть и доступность Hub
-# ──────────────────────────────────────────────
-
-c.JupyterHub.hub_ip = '0.0.0.0'
-
-
-# ──────────────────────────────────────────────
-# Внешний вид
-# ──────────────────────────────────────────────
-
-c.JupyterHub.logo_file = '/etc/jupyterhub/avsv.svg'
-c.JupyterHub.default_url = '/hub/home'
-c.JupyterHub.redirect_to_server = False
-
-
-# ──────────────────────────────────────────────
-# Персистентность данных
-# ──────────────────────────────────────────────
-
-c.JupyterHub.db_url = "sqlite:////srv/jupyterhub/data/jupyterhub.sqlite"
-c.JupyterHub.cookie_secret_file = "/srv/jupyterhub/data/jupyterhub_cookie_secret"
-
-
-# ──────────────────────────────────────────────
-# Логирование
-# ──────────────────────────────────────────────
-
-c.JupyterHub.log_level = 'DEBUG'
-
-
-# ──────────────────────────────────────────────
-# Сервисы
-# ──────────────────────────────────────────────
-
-c.JupyterHub.services = [
-    {
-        "name": "collab-admin-service",
-        "url": "http://127.0.0.1:9000",
-        "command": [
-            "python3", "-m", "uvicorn", "collab_admin.app:app",
-            "--host", "127.0.0.1", "--port", "9000",
-        ],
-        "environment": {"PYTHONPATH": "/srv/jupyterhub"},
-        "oauth_no_confirm": True,
-    }
-]
-
-
-# ──────────────────────────────────────────────
-# Роли и права доступа
-# ──────────────────────────────────────────────
-
-c.JupyterHub.load_roles = [
-    {
-        "name": "collab-admin-service-role",
-        "scopes": ["list:users", "read:users", "read:servers", "shares", "read:shares"],
-        "services": ["collab-admin-service"],
-    },
-    {
-        "name": "user",
-        "scopes": [
-            "self",
-            # Свои серверы
-            "access:servers!user",
-            "servers!user",
-            "read:servers!user",
-            "delete:servers!user",
-            # Доступ к серверам через share
-            "access:servers!server",
-            # Управление shares своих серверов
-            "shares!user",
-            "users:shares!user",
-            "groups:shares!user",
-            "read:shares!user",
-            "read:groups:shares!user",
-            # Активность и базовая информация
-            "users:activity!user",
-            "read:users:activity!user",
-            "read:users!user",
-            "read:users:name",
-            "read:users:groups!user",
-            "read:groups:name",
-            # Токены
-            "tokens!user",
-            "read:tokens!user",
-        ],
-    },
-]
-
-
 # ──────────────────────────────────────────────
 # Форма запуска сервера (только для админов)
 # ──────────────────────────────────────────────
@@ -171,8 +50,8 @@ async def options_form_hook(spawner) -> str:
 
 def options_from_form(formdata: dict) -> dict:
     """Парсит данные формы и возвращает user_options для spawner'а."""
-    cpu = float(formdata.get('cpu', ['1'])[0])
-    mem_gb = float(formdata.get('mem_gb', ['2'])[0])
+    cpu = float(formdata.get('cpu', [os.environ.get('DEFAULT_CPU_LIMIT', 2)])[0])
+    mem_gb = float(formdata.get('mem_gb', [os.environ.get('DEFAULT_RAM_LIMIT', 4)])[0])
     mem = f"{int(mem_gb * 1024)}m" if mem_gb < 1 else f"{int(mem_gb)}G"
 
     gpu_enabled = '1' in formdata.get('gpu_enabled', [])
@@ -215,7 +94,128 @@ def pre_spawn_hook(spawner) -> None:
         spawner.environment['NVIDIA_VISIBLE_DEVICES'] = 'none'
         spawner.environment['CUDA_VISIBLE_DEVICES']   = 'NoDevFiles'
 
+# ──────────────────────────────────────────────
+# Аутентификация
+# ──────────────────────────────────────────────
 
+c.JupyterHub.authenticator_class = NativeAuthenticator
+c.Authenticator.admin_users = {os.environ.get('ADMIN_USER_NAME', 'root')}
+c.NativeAuthenticator.open_signup = False
+c.Authenticator.allow_all = True
+
+# ──────────────────────────────────────────────
+# Щифрование
+# ──────────────────────────────────────────────
+
+#c.JupyterHub.ssl_key = '/etc/jupyterhub/secrets/ssl.key'
+#c.JupyterHub.ssl_cert = '/etc/jupyterhub/secrets/ssl.crt'
+
+# ──────────────────────────────────────────────
+# Spawner
+# ──────────────────────────────────────────────
+
+c.JupyterHub.spawner_class = DockerSpawner
+c.DockerSpawner.image = "jupyterlab-custom-image"
+c.DockerSpawner.network_name = os.environ.get('DOCKER_NETWORK_NAME', 'jupyter-network')
+c.DockerSpawner.use_internal_ip = True
+c.DockerSpawner.remove = False
+c.Spawner.notebook_dir = "/home/jovyan"
+c.Spawner.start_timeout = 120
+c.Spawner.http_timeout = 60
+c.DockerSpawner.name_template = "jupyter-{username}{servername}"
+c.JupyterHub.cleanup_servers = False  # не убивать серверы при рестарте Hub
+c.JupyterHub.cleanup_proxy = False
 c.Spawner.options_form     = options_form_hook
 c.Spawner.options_from_form = options_from_form
 c.Spawner.pre_spawn_hook   = pre_spawn_hook
+
+# ──────────────────────────────────────────────
+# Сеть и доступность Hub
+# ──────────────────────────────────────────────
+
+c.JupyterHub.hub_ip = '0.0.0.0'
+
+
+# ──────────────────────────────────────────────
+# Внешний вид
+# ──────────────────────────────────────────────
+
+c.JupyterHub.logo_file = '/etc/jupyterhub/avsv.svg'
+c.JupyterHub.default_url = '/hub/home'
+c.JupyterHub.redirect_to_server = False
+
+
+# ──────────────────────────────────────────────
+# Персистентность данных
+# ──────────────────────────────────────────────
+
+c.JupyterHub.db_url = "sqlite:////srv/jupyterhub/data/jupyterhub.sqlite"
+c.JupyterHub.cookie_secret_file = "/srv/jupyterhub/data/jupyterhub_cookie_secret"
+
+
+# ──────────────────────────────────────────────
+# Логирование
+# ──────────────────────────────────────────────
+
+c.JupyterHub.log_level = 'DEBUG'
+
+# ──────────────────────────────────────────────
+# Сервисы
+# ──────────────────────────────────────────────
+
+c.JupyterHub.services = [
+    {
+        "name": "collab-admin-service",
+        "url": "http://127.0.0.1:9000",
+        "command": [
+            "python3", "-m", "uvicorn", "collab_admin.app:app",
+            "--host", "127.0.0.1", "--port", "9000",
+        ],
+        "environment": {"PYTHONPATH": "/srv/jupyterhub"},
+        "oauth_no_confirm": True,
+        
+    }
+]
+
+
+# ──────────────────────────────────────────────
+# Роли и права доступа
+# ──────────────────────────────────────────────
+
+c.JupyterHub.load_roles = [
+    {
+        "name": "collab-admin-service-role",
+        "scopes": ["list:users", "read:users", "read:servers", "shares", "read:shares"],
+        "services": ["collab-admin-service"],
+    },
+    {
+        "name": "user",
+        "scopes": [
+            "self",
+            # Свои серверы
+            "access:servers!user",
+            "servers!user",
+            "read:servers!user",
+            "delete:servers!user",
+            # Доступ к серверам через share
+            "access:servers!server",
+            # Управление shares своих серверов
+            "shares!user",
+            "users:shares!user",
+            "groups:shares!user",
+            "read:shares!user",
+            "read:groups:shares!user",
+            # Активность и базовая информация
+            "users:activity!user",
+            "read:users:activity!user",
+            "read:users!user",
+            "read:users:name",
+            "read:users:groups!user",
+            "read:groups:name",
+            # Токены
+            "tokens!user",
+            "read:tokens!user",
+            "access:services!service=collab-admin-service",
+        ],
+    },
+]

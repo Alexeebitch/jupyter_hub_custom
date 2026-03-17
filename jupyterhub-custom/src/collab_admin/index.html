@@ -96,12 +96,18 @@ a,button,[role="button"],input,select{transition:color var(--tr),background var(
 .mbd code{font-family:var(--fm);background:var(--surface-off);padding:1px 5px;border-radius:var(--r-sm);color:var(--tx);font-size:.85em}
 .dv{height:1px;background:var(--div);margin:var(--s2) 0}
 .page{display:none}.page.active{display:block}
+/* User view */
+.srv-link{display:flex;align-items:center;gap:var(--s3);padding:var(--s4);background:var(--surface);border:1px solid var(--brd);border-radius:var(--r-lg);text-decoration:none;color:var(--tx)}
+.srv-link:hover{background:var(--surface-off);border-color:var(--pri)}
+.srv-open{margin-left:auto;display:inline-flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s4);background:var(--pri);color:#fff;border-radius:var(--r-md);font-size:var(--xs);font-weight:500;flex-shrink:0}
 @media(max-width:900px){.sr{grid-template-columns:1fr 1fr}.sg{grid-template-columns:1fr}}
 @media(max-width:640px){.sidebar{display:none}.sr{grid-template-columns:1fr}.ca{padding:var(--s4)}}
 </style>
 </head>
 <body>
-<aside class="sidebar">
+
+<!-- ── Admin: Sidebar ── -->
+<aside class="sidebar" id="sidebar" style="display:none">
   <div class="logo">
     <div class="logo-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
     <div><div class="logo-t">JupyterHub</div><div class="logo-s">Share Manager</div></div>
@@ -125,8 +131,8 @@ a,button,[role="button"],input,select{transition:color var(--tr),background var(
   </div>
 </aside>
 
-
-<div class="mw">
+<!-- ── Admin: Main ── -->
+<div class="mw" id="adminView" style="display:none">
   <header class="tb">
     <span class="pt" id="ptt">Серверы</span>
     <div class="ta">
@@ -136,8 +142,6 @@ a,button,[role="button"],input,select{transition:color var(--tr),background var(
       </button>
     </div>
   </header>
-
-
   <div class="ca">
     <div class="page active" id="ps">
       <div class="sr">
@@ -150,8 +154,6 @@ a,button,[role="button"],input,select{transition:color var(--tr),background var(
         <div class="es"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>Загрузка...</h3><p>Получаем данные от JupyterHub</p></div>
       </div>
     </div>
-
-
     <div class="page" id="pu">
       <div class="sh"><div><div class="st">Пользователи</div><div class="ss">Пользователи и их текущие доступы</div></div></div>
       <div class="tw">
@@ -164,10 +166,38 @@ a,button,[role="button"],input,select{transition:color var(--tr),background var(
   </div>
 </div>
 
+<!-- ── User: Main ── -->
+<div class="mw" id="userView" style="display:none">
+  <header class="tb">
+    <span class="pt" id="userTitle">Мои серверы</span>
+    <div class="ta">
+      <button class="btn bg bs" onclick="loadMyShares()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        Обновить
+      </button>
+      <button class="bi" data-theme-toggle aria-label="Тема">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="ca">
+    <div style="margin-bottom:var(--s8)">
+      <div class="sh"><div><div class="st">Мой сервер</div><div class="ss">Личный JupyterLab</div></div></div>
+      <div id="myServerCard"></div>
+    </div>
+    <div>
+      <div class="sh"><div><div class="st">Доступные серверы</div><div class="ss">Серверы к которым вам выдан доступ</div></div></div>
+      <div class="sg" id="mySharesList">
+        <div class="es"><h3>Загрузка...</h3></div>
+      </div>
+    </div>
+  </div>
+</div>
 
+<!-- ── Toast ── -->
 <div class="tc" id="tc"></div>
 
-
+<!-- ── Modal ── -->
 <div class="mb" id="mbo">
   <div class="modal">
     <div class="mt" id="mtt">Подтверждение</div>
@@ -176,170 +206,261 @@ a,button,[role="button"],input,select{transition:color var(--tr),background var(
   </div>
 </div>
 
-
 <script>
-const S={users:[],shares:{}};
-
-const BASE = window.location.origin + window.location.pathname.replace(/\/+$/,'');
+const S = {users:[], shares:{}};
+const BASE = window.location.origin + window.location.pathname.replace(/\/+$/, '');
 
 // ── Theme ──
 (function(){
-  const btn=document.querySelector('[data-theme-toggle]'),root=document.documentElement;
-  let dark=root.getAttribute('data-theme')==='dark';
-  function set(d){dark=d;root.setAttribute('data-theme',d?'dark':'light');btn.innerHTML=d?'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>':'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';}
-  btn.addEventListener('click',()=>set(!dark));set(dark);
+  const root = document.documentElement;
+  let dark = root.getAttribute('data-theme') === 'dark';
+  function set(d) {
+    dark = d;
+    root.setAttribute('data-theme', d ? 'dark' : 'light');
+    document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+      btn.innerHTML = d
+        ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+        : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+    });
+  }
+  document.addEventListener('click', e => { if(e.target.closest('[data-theme-toggle]')) set(!dark); });
+  set(dark);
 })();
 
-function showPage(id,el){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
-  if(el)el.classList.add('active');
-  document.getElementById('ptt').textContent={ps:'Серверы',pu:'Пользователи'}[id]||'';
-}
-
 // ── Toast ──
-function toast(msg,type='info'){
-  const e=document.createElement('div');e.className=`toast t${type[0]}`;
-  const ic={s:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>',e:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--err)" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',i:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'};
-  e.innerHTML=(ic[type[0]]||ic.i)+`<span>${msg}</span>`;
+function toast(msg, type='info') {
+  const e = document.createElement('div');
+  e.className = `toast t${type[0]}`;
+  const ic = {
+    s: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>',
+    e: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--err)" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    i: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+  };
+  e.innerHTML = (ic[type[0]] || ic.i) + `<span>${msg}</span>`;
   document.getElementById('tc').appendChild(e);
-  setTimeout(()=>{e.classList.add('rm');setTimeout(()=>e.remove(),220);},3500);
+  setTimeout(() => { e.classList.add('rm'); setTimeout(() => e.remove(), 220); }, 3500);
 }
 
 // ── Modal ──
-let _mr=null;
-function confirmModal(title,body){
-  return new Promise(r=>{
-    _mr=r;
-    document.getElementById('mtt').textContent=title;
-    document.getElementById('mbd').innerHTML=body;
-    document.getElementById('mbc').onclick=()=>{
-      const res=_mr;_mr=null;
+let _mr = null;
+function confirmModal(title, body) {
+  return new Promise(r => {
+    _mr = r;
+    document.getElementById('mtt').textContent = title;
+    document.getElementById('mbd').innerHTML = body;
+    document.getElementById('mbc').onclick = () => {
+      const res = _mr; _mr = null;
       document.getElementById('mbo').classList.remove('open');
-      if(res)res(true);
+      if(res) res(true);
     };
     document.getElementById('mbo').classList.add('open');
   });
 }
-function cm(){
+function cm() {
   document.getElementById('mbo').classList.remove('open');
-  if(_mr){_mr(false);_mr=null;}
+  if(_mr) { _mr(false); _mr = null; }
 }
-document.getElementById('mbo').addEventListener('click',e=>{if(e.target===e.currentTarget)cm();});
+document.getElementById('mbo').addEventListener('click', e => { if(e.target === e.currentTarget) cm(); });
 
-// ── Load ──
-async function load(){
-  const btn=document.getElementById('btnR');
-  btn.innerHTML='<span class="isp"></span> Загрузка...';btn.disabled=true;
-  try{
-    const r=await fetch(`${BASE}/api/users`);
-    if(!r.ok)throw new Error(`HTTP ${r.status}`);
-    S.users=await r.json();
-    const su=S.users.filter(u=>u.servers&&Object.keys(u.servers).length>0);
-    S.shares={};
-    await Promise.allSettled(su.flatMap(u=>Object.keys(u.servers).map(async sn=>{
-      const r2=await fetch(`${BASE}/api/shares/${u.name}/${sn}`);
-      if(r2.ok){const j=await r2.json();S.shares[`${u.name}/${sn}`]=j.items||[];}
+// ── Page switch ──
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('ptt').textContent = {ps:'Серверы', pu:'Пользователи'}[id] || '';
+}
+
+// ── Init ──
+async function init() {
+  try {
+    const r = await fetch(`${BASE}/api/me`);
+    if(!r.ok) { window.location.href = '/hub/login'; return; }
+    const me = await r.json();
+    if(me.admin) {
+      document.getElementById('sidebar').style.display = '';
+      document.getElementById('adminView').style.display = '';
+      load();
+    } else {
+      document.getElementById('userView').style.display = '';
+      loadMyShares(me.name);
+    }
+  } catch(e) {
+    toast('Ошибка инициализации: ' + e.message, 'error');
+  }
+}
+
+// ── User view ──
+async function loadMyShares(username) {
+  // Личный сервер
+  document.getElementById('myServerCard').innerHTML = `
+    <a href="/user/${username}/" class="srv-link" target="_blank">
+      <div class="sav">${username.slice(0,2).toUpperCase()}</div>
+      <div class="si">
+        <div class="sn">${username}</div>
+        <div class="su">/user/${username}/</div>
+      </div>
+      <span class="srv-open">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Открыть
+      </span>
+    </a>`;
+
+  // Расшаренные серверы
+  const list = document.getElementById('mySharesList');
+  try {
+    const r = await fetch(`${BASE}/api/my-shares`);
+    if(!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+    const items = data.items || [];
+    if(!items.length) {
+      list.innerHTML = '<div class="es" style="padding:var(--s10)"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg><h3>Нет доступных серверов</h3><p>Администратор ещё не выдал вам доступ к серверам</p></div>';
+      return;
+    }
+    list.innerHTML = items.map(item => `
+      <a href="${item.server_url}" class="srv-link" target="_blank">
+        <div class="sav">${item.owner.slice(0,2).toUpperCase()}</div>
+        <div class="si">
+          <div class="sn">${item.owner}${item.server_name ? '/'+item.server_name : ''}</div>
+          <div class="su">${item.server_url}</div>
+        </div>
+        <span class="ss2 ${item.ready ? 'sr2' : 'sst'}" style="margin-right:var(--s2)">
+          <span class="sd"></span>${item.ready ? 'Running' : 'Stopped'}
+        </span>
+        <span class="srv-open">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Открыть
+        </span>
+      </a>`).join('');
+  } catch(e) {
+    list.innerHTML = '';
+    toast('Ошибка загрузки: ' + e.message, 'error');
+  }
+}
+
+// ── Admin: Load ──
+async function load() {
+  const btn = document.getElementById('btnR');
+  btn.innerHTML = '<span class="isp"></span> Загрузка...'; btn.disabled = true;
+  try {
+    const r = await fetch(`${BASE}/api/users`);
+    if(!r.ok) throw new Error(`HTTP ${r.status}`);
+    S.users = await r.json();
+    const su = S.users.filter(u => u.servers && Object.keys(u.servers).length > 0);
+    S.shares = {};
+    await Promise.allSettled(su.flatMap(u => Object.keys(u.servers).map(async sn => {
+      const r2 = await fetch(`${BASE}/api/shares/${u.name}/${sn}`);
+      if(r2.ok) { const j = await r2.json(); S.shares[`${u.name}/${sn}`] = j.items || []; }
     })));
-    rSrv();rUsr();
-    document.getElementById('bs').textContent=su.length;
-    document.getElementById('bu').textContent=S.users.filter(u=>!u.admin).length;
-    toast('Данные загружены','success');
-  }catch(e){toast('Ошибка: '+e.message,'error');}
-  finally{btn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg> Обновить';btn.disabled=false;}
+    rSrv(); rUsr();
+    document.getElementById('bs').textContent = su.length;
+    document.getElementById('bu').textContent = S.users.filter(u => !u.admin).length;
+    toast('Данные загружены', 'success');
+  } catch(e) { toast('Ошибка: ' + e.message, 'error'); }
+  finally {
+    btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg> Обновить';
+    btn.disabled = false;
+  }
 }
 
-function rSrv(){
-  const c=document.getElementById('sc2');
-  const su=S.users.filter(u=>u.servers&&Object.keys(u.servers).length>0);
-  let run=0,tsh=0;
-  su.forEach(u=>Object.values(u.servers||{}).forEach(s=>{if(s.ready)run++;}));
-  Object.values(S.shares).forEach(a=>tsh+=a.length);
-  document.getElementById('sSrv').textContent=su.length;
-  document.getElementById('sRun').textContent=run;
-  document.getElementById('sSh').textContent=tsh;
-  if(!su.length){c.innerHTML='<div class="es"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>Нет серверов</h3><p>Ни у одного пользователя нет серверов</p></div>';return;}
-  c.innerHTML='<div class="sg" id="sg"></div>';
-  const g=document.getElementById('sg');
-  su.forEach(u=>{
-    Object.entries(u.servers||{}).forEach(([sn,srv])=>{
-      const key=`${u.name}/${sn}`;const shares=S.shares[key]||[];const isRun=srv.ready;
-      const ini=u.name.slice(0,2).toUpperCase();
-      const urlPath=sn?`/user/${u.name}/${sn}/`:`/user/${u.name}/`;
-      const sid='s_'+key.replace(/\//g,'__');const iid='i_'+key.replace(/\//g,'__');
-      const uh=shares.length===0
-        ?['<div style="padding:var(--s4);color:var(--tx-f);font-size:var(--xs)">Нет пользователей с доступом</div>']
-        :shares.map(sh=>{
-            const who=sh.user?.name||sh.group?.name||'?';const isGrp=!!sh.group;
-            const pfx=isGrp?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg> ':'';
+function rSrv() {
+  const c = document.getElementById('sc2');
+  const su = S.users.filter(u => u.servers && Object.keys(u.servers).length > 0);
+  let run = 0, tsh = 0;
+  su.forEach(u => Object.values(u.servers || {}).forEach(s => { if(s.ready) run++; }));
+  Object.values(S.shares).forEach(a => tsh += a.length);
+  document.getElementById('sSrv').textContent = su.length;
+  document.getElementById('sRun').textContent = run;
+  document.getElementById('sSh').textContent = tsh;
+  if(!su.length) {
+    c.innerHTML = '<div class="es"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><h3>Нет серверов</h3><p>Ни у одного пользователя нет серверов</p></div>';
+    return;
+  }
+  c.innerHTML = '<div class="sg" id="sg"></div>';
+  const g = document.getElementById('sg');
+  su.forEach(u => {
+    Object.entries(u.servers || {}).forEach(([sn, srv]) => {
+      const key = `${u.name}/${sn}`;
+      const shares = S.shares[key] || [];
+      const isRun = srv.ready;
+      const ini = u.name.slice(0,2).toUpperCase();
+      const sid = 's_' + key.replace(/\//g,'__');
+      const iid = 'i_' + key.replace(/\//g,'__');
+      const uh = shares.length === 0
+        ? ['<div style="padding:var(--s4);color:var(--tx-f);font-size:var(--xs)">Нет пользователей с доступом</div>']
+        : shares.map(sh => {
+            const who = sh.user?.name || sh.group?.name || '?';
+            const isGrp = !!sh.group;
+            const pfx = isGrp ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg> ' : '';
             return `<div class="ur"><div class="ua">${who.slice(0,2).toUpperCase()}</div><span class="un">${pfx}${who}</span><span class="ub">доступ</span><button class="bi" style="width:24px;height:24px" title="Отозвать" onclick="rev('${u.name}','${sn}','${who}',${isGrp})"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>`;
           });
-      const card=document.createElement('div');card.className='scard';
-      card.innerHTML=`<div class="sch"><div class="sav">${ini}</div><div class="si"><div class="sn">${u.name}${sn?'/'+sn:''}</div><div class="su">/user/${u.name}${sn?'/'+sn:''}/</div></div><span class="ss2 ${isRun?'sr2':'sst'}"><span class="sd"></span>${isRun?'Running':'Stopped'}</span></div><div class="ul" id="${sid}">${uh.join('')}</div><div class="cf"><div class="af"><input class="ai" id="${iid}" type="text" placeholder="username" onkeydown="if(event.key==='Enter')grant('${u.name}','${sn}','${iid}')"><button class="btn bp bs" onclick="grant('${u.name}','${sn}','${iid}')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Дать доступ</button></div></div>`;
+      const card = document.createElement('div');
+      card.className = 'scard';
+      card.innerHTML = `<div class="sch"><div class="sav">${ini}</div><div class="si"><div class="sn">${u.name}${sn?'/'+sn:''}</div><div class="su">/user/${u.name}${sn?'/'+sn:''}/</div></div><span class="ss2 ${isRun?'sr2':'sst'}"><span class="sd"></span>${isRun?'Running':'Stopped'}</span></div><div class="ul" id="${sid}">${uh.join('')}</div><div class="cf"><div class="af"><input class="ai" id="${iid}" type="text" placeholder="username" onkeydown="if(event.key==='Enter')grant('${u.name}','${sn}','${iid}')"><button class="btn bp bs" onclick="grant('${u.name}','${sn}','${iid}')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Дать доступ</button></div></div>`;
       g.appendChild(card);
     });
   });
 }
 
-function rUsr(){
-  const tb=document.getElementById('utb');
-  const reg=S.users.filter(u=>!u.admin);
-  const um={};
-  Object.entries(S.shares).forEach(([k,items])=>items.forEach(sh=>{if(sh.user){if(!um[sh.user.name])um[sh.user.name]=[];um[sh.user.name].push(k);}}));
-  if(!reg.length){tb.innerHTML='<tr><td colspan="3"><div class="es" style="padding:var(--s10)"><h3>Нет пользователей</h3></div></td></tr>';return;}
-  tb.innerHTML=reg.map(u=>{
-    const acc=um[u.name]||[];
-    const chips=acc.length===0
-      ?'<span style="color:var(--tx-f);font-size:var(--xs)">нет доступов</span>'
-      :acc.map(k=>{const[ow,sn]=k.split('/');const lbl=sn?`${ow}/${sn}`:ow;return `<span class="ac">${lbl}<button title="Отозвать" onclick="rev('${ow}','${sn||''}','${u.name}',false)"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></span>`;}).join('');
+function rUsr() {
+  const tb = document.getElementById('utb');
+  const reg = S.users.filter(u => !u.admin);
+  const um = {};
+  Object.entries(S.shares).forEach(([k, items]) => items.forEach(sh => {
+    if(sh.user) { if(!um[sh.user.name]) um[sh.user.name] = []; um[sh.user.name].push(k); }
+  }));
+  if(!reg.length) { tb.innerHTML = '<tr><td colspan="3"><div class="es" style="padding:var(--s10)"><h3>Нет пользователей</h3></div></td></tr>'; return; }
+  tb.innerHTML = reg.map(u => {
+    const acc = um[u.name] || [];
+    const chips = acc.length === 0
+      ? '<span style="color:var(--tx-f);font-size:var(--xs)">нет доступов</span>'
+      : acc.map(k => { const[ow,sn]=k.split('/'); const lbl=sn?`${ow}/${sn}`:ow; return `<span class="ac">${lbl}<button title="Отозвать" onclick="rev('${ow}','${sn||''}','${u.name}',false)"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></span>`; }).join('');
     return `<tr><td><div style="display:flex;align-items:center;gap:var(--s2)"><div class="ua" style="width:28px;height:28px">${u.name.slice(0,2).toUpperCase()}</div><span style="font-family:var(--fm);font-size:var(--sm)">${u.name}</span>${u.admin?'<span class="tag">admin</span>':''}</div></td><td><div class="acs">${chips}</div></td><td style="text-align:center"><button class="btn bg bs" onclick="grantModal('${u.name}')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Дать доступ</button></td></tr>`;
   }).join('');
 }
 
-async function grant(owner,sn,iid){
-  const inp=document.getElementById(iid);const who=inp.value.trim();
-  if(!who){toast('Введите имя пользователя','error');return;}
-  try{
-    const r=await fetch(`${BASE}/api/shares/${owner}/${sn}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:who})});
-    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail||`HTTP ${r.status}`);}
-    toast(`✓ Доступ выдан ${who}`,'success');inp.value='';await load();
-  }catch(e){toast('Ошибка: '+e.message,'error');}
+async function grant(owner, sn, iid) {
+  const inp = document.getElementById(iid); const who = inp.value.trim();
+  if(!who) { toast('Введите имя пользователя', 'error'); return; }
+  try {
+    const r = await fetch(`${BASE}/api/shares/${owner}/${sn}`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({user:who})});
+    if(!r.ok) { const j = await r.json().catch(()=>({})); throw new Error(j.detail||`HTTP ${r.status}`); }
+    toast(`✓ Доступ выдан ${who}`, 'success'); inp.value = ''; await load();
+  } catch(e) { toast('Ошибка: ' + e.message, 'error'); }
 }
 
-async function rev(owner,sn,who,isGrp){
-  const lbl=sn?`${owner}/${sn}`:owner;
-  const ok=await confirmModal('Отозвать доступ',`Отозвать доступ <code>${who}</code> к серверу <code>${lbl}</code>?`);
-  if(!ok)return;
-  try{
-    const body=isGrp?{group:who}:{user:who};
-    const r=await fetch(`${BASE}/api/shares/${owner}/${sn}`,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail||`HTTP ${r.status}`);}
-    toast(`Доступ у ${who} отозван`,'info');await load();
-  }catch(e){toast('Ошибка: '+e.message,'error');}
+async function rev(owner, sn, who, isGrp) {
+  const lbl = sn ? `${owner}/${sn}` : owner;
+  const ok = await confirmModal('Отозвать доступ', `Отозвать доступ <code>${who}</code> к серверу <code>${lbl}</code>?`);
+  if(!ok) return;
+  try {
+    const body = isGrp ? {group:who} : {user:who};
+    const r = await fetch(`${BASE}/api/shares/${owner}/${sn}`, {method:'DELETE', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    if(!r.ok) { const j = await r.json().catch(()=>({})); throw new Error(j.detail||`HTTP ${r.status}`); }
+    toast(`Доступ у ${who} отозван`, 'info'); await load();
+  } catch(e) { toast('Ошибка: ' + e.message, 'error'); }
 }
 
-function grantModal(uname){
-  const su=S.users.filter(u=>u.servers&&Object.keys(u.servers).length>0);
-  if(!su.length){toast('Нет доступных серверов','error');return;}
-  const opts=su.flatMap(u=>Object.keys(u.servers).map(sn=>{const lbl=sn?`${u.name}/${sn}`:u.name;return `<option value="${u.name}|||${sn}">${lbl}</option>`;})).join('');
-  document.getElementById('mtt').innerHTML=`Выдать доступ — ${uname}`;
-  document.getElementById('mbd').innerHTML=`<div class="fg"><label class="fl">Сервер</label><select class="fi" id="mss" style="cursor:pointer">${opts}</select></div>`;
-  const cb=document.getElementById('mbc');cb.textContent='Выдать доступ';cb.className='btn bp';
-  cb.onclick=async()=>{
-    const v=document.getElementById('mss').value;const[ow,sn]=v.split('|||');
-    _mr=null;
-    document.getElementById('mbo').classList.remove('open');
-    try{
-      const r=await fetch(`${BASE}/api/shares/${ow}/${sn}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:uname})});
-      if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail||`HTTP ${r.status}`);}
-      toast(`✓ Доступ выдан ${uname}`,'success');await load();
-    }catch(e){toast('Ошибка: '+e.message,'error');}
+function grantModal(uname) {
+  const su = S.users.filter(u => u.servers && Object.keys(u.servers).length > 0);
+  if(!su.length) { toast('Нет доступных серверов', 'error'); return; }
+  const opts = su.flatMap(u => Object.keys(u.servers).map(sn => { const lbl=sn?`${u.name}/${sn}`:u.name; return `<option value="${u.name}|||${sn}">${lbl}</option>`; })).join('');
+  document.getElementById('mtt').innerHTML = `Выдать доступ — ${uname}`;
+  document.getElementById('mbd').innerHTML = `<div class="fg"><label class="fl">Сервер</label><select class="fi" id="mss" style="cursor:pointer">${opts}</select></div>`;
+  const cb = document.getElementById('mbc'); cb.textContent = 'Выдать доступ'; cb.className = 'btn bp';
+  cb.onclick = async () => {
+    const v = document.getElementById('mss').value; const[ow,sn]=v.split('|||');
+    _mr = null; document.getElementById('mbo').classList.remove('open');
+    try {
+      const r = await fetch(`${BASE}/api/shares/${ow}/${sn}`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({user:uname})});
+      if(!r.ok) { const j = await r.json().catch(()=>({})); throw new Error(j.detail||`HTTP ${r.status}`); }
+      toast(`✓ Доступ выдан ${uname}`, 'success'); await load();
+    } catch(e) { toast('Ошибка: ' + e.message, 'error'); }
   };
   document.getElementById('mbo').classList.add('open');
 }
 
-load();
+init();
 </script>
 </body>
 </html>

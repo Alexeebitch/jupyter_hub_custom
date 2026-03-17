@@ -128,6 +128,7 @@ c.JupyterHub.cleanup_proxy = False
 c.Spawner.options_form     = options_form_hook
 c.Spawner.options_from_form = options_from_form
 c.Spawner.pre_spawn_hook   = pre_spawn_hook
+c.DockerSpawner.pull_policy = "never"
 
 # ──────────────────────────────────────────────
 # Сеть и доступность Hub

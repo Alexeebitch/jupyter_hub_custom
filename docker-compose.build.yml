@@ -1,4 +1,4 @@
 services:
   jupyterlab:
     build: ./jupyterlab-custom
-    image: jupyterlab-custom-imag
+    image: jupyterlab-custom-image

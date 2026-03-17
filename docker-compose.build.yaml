@@ -1,0 +1,12 @@
+services:
+  jupyterlab-custom-cpu:
+    build:
+      context: ./jupyterlab-custom/
+      dockerfile: Dockerfile.cpu
+    image: jupyterlab-custom-cpu
+
+  jupyterlab-custom-gpu:
+    build:
+      context: ./jupyterlab-custom/
+      dockerfile: Dockerfile.gpu
+    image: jupyterlab-custom-gpu

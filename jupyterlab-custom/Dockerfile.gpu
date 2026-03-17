@@ -1,0 +1,32 @@
+FROM pytorch/pytorch:2.9.0-cuda12.8-cudnn9-runtime
+
+USER root
+
+# Устанавливаем системные зависимости
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    curl \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Установка расширений и зависимостей
+RUN pip install --no-cache-dir --upgrade pip && \
+if [ -f requirements.txt ]; then pip install --no-cache-dir -r requirements.txt; fi
+
+RUN useradd -m -s /bin/bash -u 1000 jovyan && \
+    mkdir -p /home/jovyan/work && \
+    chown -R jovyan:jovyan /home/jovyan
+
+# Копируем файл с зависимостями
+COPY ./src/requirements.txt* ./
+
+# Копирование файла конфигурации
+COPY ./src/jupyter_lab_config.py /etc/jupyter/
+
+# Копирование файла настроек по умолчанию
+COPY ./src/overrides.json /opt/conda/share/jupyter/lab/settings/overrides.json
+
+USER jovyan
+
+# Добавляем mlflow
+ENV MLFLOW_TRACKING_URI=http://mlflow:5000

@@ -24,5 +24,8 @@ COPY ./src/jupyter_lab_config.py /etc/jupyter/
 # Копирование файла настроек по умолчанию
 COPY ./src/overrides.json /opt/conda/share/jupyter/lab/settings/overrides.json
 
+# Добавляем mlflow
+ENV MLFLOW_TRACKING_URI=http://mlflow:5000
+
 # удаляем файл с зависимостями
 RUN rm -f requirements.txt

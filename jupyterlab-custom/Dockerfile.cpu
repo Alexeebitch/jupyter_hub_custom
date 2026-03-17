@@ -16,7 +16,28 @@ COPY ./src/requirements.txt* ./
 
 # Установка расширений и зависимостей
 RUN pip install --no-cache-dir --upgrade pip && \
-if [ -f requirements.txt ]; then pip install --no-cache-dir -r requirements.txt; fi
+    pip install --no-cache-dir \
+    jupyterlab-language-pack-ru-RU \
+    lckr_jupyterlab_variableinspector \
+    black \
+    isort \
+    jupyterlab-code-formatter \
+    jupyterlab-execute-time \
+    jupyterlab-git \
+    jupyterlab-latex \
+    catppuccin-jupyterlab \
+    jupyterthemes \
+    jupyterlab-spreadsheet \
+    jupyter-collaboration \
+    jupytext \
+    numpy \
+    pandas \ 
+    openpyxl \
+    scipy \
+    requests \
+    loguru \
+    pydantic \
+    plotly
 
 # Копирование файла конфигурации
 COPY ./src/jupyter_lab_config.py /etc/jupyter/
@@ -26,6 +47,3 @@ COPY ./src/overrides.json /opt/conda/share/jupyter/lab/settings/overrides.json
 
 # Добавляем mlflow
 ENV MLFLOW_TRACKING_URI=http://mlflow:5000
-
-# удаляем файл с зависимостями
-RUN rm -f requirements.txt

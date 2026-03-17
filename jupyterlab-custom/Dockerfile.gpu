@@ -2,23 +2,50 @@ FROM pytorch/pytorch:2.9.0-cuda12.8-cudnn9-runtime
 
 USER root
 
-# Устанавливаем системные зависимости
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-    curl \
-    git \
-    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git vim build-essential ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
 
-# Установка расширений и зависимостей
 RUN pip install --no-cache-dir --upgrade pip && \
-if [ -f requirements.txt ]; then pip install --no-cache-dir -r requirements.txt; fi
+    pip install --no-cache-dir \
+    jupyterhub==5.4.1 \
+    jupyterlab==4.4.9 \
+    jupyter-server \
+    numpy==1.26.4 \
+    pandas==2.2.3 \
+    scikit-learn==1.6.1 \
+    matplotlib==3.10.1 \
+    seaborn==0.13.2 \
+    plotly \
+    mlflow==3.4.0 \
+    torchvision \
+    torchaudio \
+    boto3==1.36.13 \
+    requests==2.32.3 \
+    jupyterlab-language-pack-ru-RU \
+    lckr_jupyterlab_variableinspector \
+    black \
+    isort \
+    jupyterlab-code-formatter \
+    jupyterlab-execute-time \
+    jupyterlab-git \
+    jupyterlab-latex \
+    catppuccin-jupyterlab \
+    jupyterthemes \
+    jupyterlab-spreadsheet \
+    jupyter-collaboration \
+    jupytext
 
 RUN useradd -m -s /bin/bash -u 1000 jovyan && \
     mkdir -p /home/jovyan/work && \
     chown -R jovyan:jovyan /home/jovyan
 
-# Копируем файл с зависимостями
-COPY ./src/requirements.txt* ./
+USER jovyan
+
+ENV SHELL=/bin/bash
+ENV JUPYTER_ENABLE_LAB=yes
+ENV MLFLOW_TRACKING_URI=http://mlflow:5000
+ENV JUPYTERHUB_API_URL=http://jupyterhub:8081/hub/api
 
 # Копирование файла конфигурации
 COPY ./src/jupyter_lab_config.py /etc/jupyter/
@@ -26,7 +53,8 @@ COPY ./src/jupyter_lab_config.py /etc/jupyter/
 # Копирование файла настроек по умолчанию
 COPY ./src/overrides.json /opt/conda/share/jupyter/lab/settings/overrides.json
 
-USER jovyan
+WORKDIR /home/jovyan/work
 
-# Добавляем mlflow
-ENV MLFLOW_TRACKING_URI=http://mlflow:5000
+EXPOSE 8888
+
+CMD ["jupyterhub-singleuser", "--ip=0.0.0.0", "--port=8888"]

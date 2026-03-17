@@ -25,6 +25,7 @@ jupyter-collaboration
 jupytext
 
 # База
+
 numpy
 pandas
 openpyxl

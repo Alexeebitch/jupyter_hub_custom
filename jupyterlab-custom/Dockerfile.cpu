@@ -11,9 +11,6 @@ RUN apt-get update && \
 
 USER jovyan
 
-# Копируем файл с зависимостями
-COPY ./src/requirements.txt* ./
-
 # Установка расширений и зависимостей
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir \

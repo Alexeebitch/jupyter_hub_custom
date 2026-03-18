@@ -4,13 +4,16 @@ services:
   jupyterhub:
     container_name: jupyterhub-as
     user: root
+    restart: unless-stopped
     environment:
       GRANT_SUDO: "yes"
       DOCKER_NETWORK_NAME: "jupyter-network"
       COMPOSE_PROJECT_NAME: "jupyter_hub_custom"
+      MLFLOW_TRACKING_URI: "http://mlflow:5000"
       DEFAULT_CPU_LIMIT: 2
       DEFAULT_RAM_LIMIT: 4
       ADMIN_USER_NAME: "dsutp"
+
     build: 
       context: ./jupyterhub-custom
       dockerfile: Dockerfile
